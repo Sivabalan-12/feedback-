@@ -7,12 +7,12 @@ dist-ssr
 *.local
 
 # Environment variables
-.env.example
 .env
 .env.local
 .env.development.local
 .env.test.local
 .env.production.local
+.env.*.local
 
 # Logs
 npm-debug.log*

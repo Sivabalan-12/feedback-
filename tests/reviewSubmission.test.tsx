@@ -93,6 +93,9 @@ describe('ReviewPage submission flow', () => {
     expect(fetchMock).toHaveBeenCalledTimes(1);
     const [url, init] = fetchMock.mock.calls[0];
     expect(url).toBe('https://example.supabase.co/functions/v1/submit-testimonial');
+    const sentHeaders = init?.headers as Record<string, string>;
+    expect(sentHeaders.apikey).toBe('sb_publishable_test_key');
+    expect(sentHeaders.Authorization).toBeUndefined();
     const sentBody = JSON.parse(String(init?.body)) as Record<string, unknown>;
     expect(sentBody.rating).toBe(5);
     expect(sentBody.client_name).toBe('Sarah Jenkins');
@@ -127,6 +130,59 @@ describe('ReviewPage submission flow', () => {
 
     expect(
       await screen.findByText(/too many submissions\. please try again later\./i),
+    ).toBeInTheDocument();
+  });
+
+  it('displays clear error messages for network/CORS failure, 401 unauthorized, and 409 duplicate submissions', async () => {
+    const user = userEvent.setup();
+    vi.spyOn(globalThis, 'fetch').mockRejectedValueOnce(
+      new TypeError('Failed to fetch'),
+    );
+
+    renderReviewFlow();
+
+    await user.click(screen.getByRole('radio', { name: /5 stars/i }));
+    await user.type(screen.getByLabelText(/full name/i), 'Jordan Lee');
+    await user.type(
+      screen.getByLabelText(/project \/ website name/i),
+      'Analytics Portal',
+    );
+    await user.type(
+      screen.getByLabelText(/your testimonial/i),
+      'Clean UI, reliable API integration, and fast delivery.',
+    );
+    await user.click(screen.getByRole('checkbox'));
+    await user.click(screen.getByRole('button', { name: /submit testimonial/i }));
+
+    expect(
+      await screen.findByText(/network or cors policy error/i),
+    ).toBeInTheDocument();
+
+    vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+      new Response(JSON.stringify({ message: 'Invalid JWT' }), {
+        status: 401,
+        headers: { 'Content-Type': 'application/json' },
+      }),
+    );
+
+    await user.click(screen.getByRole('button', { name: /submit testimonial/i }));
+    expect(
+      await screen.findByText(/unauthorized request to the testimonial service/i),
+    ).toBeInTheDocument();
+
+    vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+      new Response(
+        JSON.stringify({ error: 'This testimonial has already been submitted.' }),
+        {
+          status: 409,
+          headers: { 'Content-Type': 'application/json' },
+        },
+      ),
+    );
+
+    await user.click(screen.getByRole('button', { name: /submit testimonial/i }));
+    expect(
+      await screen.findByText(/this testimonial has already been submitted\./i),
     ).toBeInTheDocument();
   });
 });

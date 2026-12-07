@@ -23,6 +23,7 @@ export function ReviewPage() {
     register,
     control,
     handleSubmit,
+    reset,
     watch,
     formState: { errors },
   } = useForm<ReviewSubmissionInput>({
@@ -41,8 +42,10 @@ export function ReviewPage() {
   const messageValue = watch('message') ?? '';
 
   const onSubmit = async (values: ReviewSubmissionInput) => {
+    if (submitMutation.isPending) return;
     try {
       await submitMutation.mutateAsync(values);
+      reset();
       navigate('/review/success', { replace: true });
     } catch {
       // Error is exposed via submitMutation.error

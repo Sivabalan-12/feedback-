@@ -71,6 +71,9 @@ export async function getFeaturedTestimonials(
     .limit(limit);
 
   if (error) {
+    if (error.code === '42501') {
+      throw new Error('Public testimonial read permissions are not configured.');
+    }
     throw new Error('Failed to load featured testimonials.');
   }
 
@@ -120,6 +123,9 @@ export async function listPublicTestimonials({
   const { data, error, count } = await query.range(from, to);
 
   if (error) {
+    if (error.code === '42501') {
+      throw new Error('Public testimonial read permissions are not configured.');
+    }
     throw new Error('Failed to load testimonials.');
   }
 
@@ -155,23 +161,76 @@ export async function submitTestimonial(
   };
 
   const endpoint = `${supabaseConfig.url.replace(/\/$/, '')}/functions/v1/submit-testimonial`;
-  const response = await fetch(endpoint, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      apikey: supabaseConfig.publishableKey,
-      Authorization: `Bearer ${supabaseConfig.publishableKey}`,
-    },
-    body: JSON.stringify(payload),
-  });
+  const headers: Record<string, string> = {
+    'Content-Type': 'application/json',
+    apikey: supabaseConfig.publishableKey,
+  };
+
+  // New-format publishable keys (`sb_publishable_...`) must only be sent in `apikey`,
+  // not as Bearer JWTs in `Authorization`.
+  if (!supabaseConfig.publishableKey.startsWith('sb_publishable_')) {
+    headers.Authorization = `Bearer ${supabaseConfig.publishableKey}`;
+  }
+
+  let response: Response;
+  try {
+    response = await fetch(endpoint, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify(payload),
+    });
+  } catch {
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+      throw new Error(
+        'You appear to be offline. Please check your internet connection and try again.',
+      );
+    }
+    throw new Error(
+      'Unable to connect to the testimonial submission service (network or CORS policy error). Please try again shortly.',
+    );
+  }
 
   const body = (await response.json().catch(() => null)) as
-    | { ok?: boolean; message?: string; error?: string }
+    | { ok?: boolean; message?: string; error?: string; code?: string }
     | null;
 
   if (!response.ok || !body?.ok) {
+    const serverMessage = body?.error || body?.message;
+
+    if (response.status === 401) {
+      throw new Error(
+        'Unauthorized request to the testimonial service. Verify your Supabase publishable key and Edge Function JWT settings.',
+      );
+    }
+    if (response.status === 403) {
+      throw new Error(
+        serverMessage || 'Submission blocked by origin or security policy.',
+      );
+    }
+    if (response.status === 404) {
+      throw new Error(
+        'Testimonial submission service is not deployed yet (submit-testimonial not found).',
+      );
+    }
+    if (response.status === 409) {
+      throw new Error(
+        serverMessage || 'This testimonial has already been submitted.',
+      );
+    }
+    if (response.status === 429) {
+      throw new Error(
+        serverMessage || 'Too many submissions. Please try again later.',
+      );
+    }
+    if (response.status >= 500) {
+      throw new Error(
+        serverMessage ||
+          'Server error while saving your testimonial. Please try again later.',
+      );
+    }
+
     throw new Error(
-      body?.error || 'Could not submit your review. Please try again.',
+      serverMessage || 'Could not submit your review. Please try again.',
     );
   }
 

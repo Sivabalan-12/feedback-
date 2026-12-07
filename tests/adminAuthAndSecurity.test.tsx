@@ -218,9 +218,13 @@ describe('Security architecture invariants', () => {
     expect(sql).toContain('guard_profile_role_update');
     expect(sql).toContain('log_testimonial_audit');
     expect(sql).toContain("USING (status = 'approved')");
+    expect(sql).toContain(
+      'GRANT SELECT (id, client_name, company_name, project_name, rating, message, status, submitted_at)',
+    );
+    expect(sql).toContain('TO anon, authenticated');
   });
 
-  it('enforces server-side pending status, honeypot, and rate limiting in Edge Function', () => {
+  it('enforces server-side pending status, honeypot, rate limiting, and CORS preflight in Edge Function', () => {
     const fnPath = path.resolve(
       process.cwd(),
       'supabase',
@@ -234,5 +238,11 @@ describe('Security architecture invariants', () => {
     expect(fnCode).toContain('MAX_SUBMISSIONS_PER_IP');
     expect(fnCode).toContain('data.website');
     expect(fnCode).toContain('submissionSchema');
+    expect(fnCode).toContain('https://testimonials-phi-seven.vercel.app');
+    expect(fnCode).toContain("req.method === 'OPTIONS'");
+    expect(fnCode).toContain('status: 204');
+    expect(fnCode).toContain('Access-Control-Allow-Origin');
+    expect(fnCode).toContain('Access-Control-Allow-Headers');
+    expect(fnCode).toContain('Access-Control-Allow-Methods');
   });
 });

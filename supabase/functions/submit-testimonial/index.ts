@@ -42,31 +42,70 @@ const MAX_SUBMISSIONS_PER_IP = 5;
 const DUPLICATE_WINDOW_MS = 24 * 60 * 60 * 1000; // 24 hours
 const MAX_BODY_BYTES = 8 * 1024;
 
+const DEFAULT_ALLOWED_ORIGINS = [
+  'https://testimonials-phi-seven.vercel.app',
+  'http://localhost:5173',
+  'http://127.0.0.1:5173',
+];
+
+function normalizeOrigin(origin: string): string {
+  return origin.trim().replace(/\/+$/, '');
+}
+
 function getAllowedOrigins(): string[] {
   const configured = Deno.env.get('ALLOWED_ORIGINS')?.trim();
   if (!configured) {
-    return ['http://localhost:5173', 'http://127.0.0.1:5173'];
+    return DEFAULT_ALLOWED_ORIGINS;
   }
-  return configured
+
+  const parsed = configured
     .split(',')
-    .map((origin) => origin.trim())
+    .map(normalizeOrigin)
     .filter(Boolean);
+
+  if (parsed.includes('*')) {
+    return ['*'];
+  }
+
+  return Array.from(new Set([...DEFAULT_ALLOWED_ORIGINS, ...parsed]));
 }
 
-function buildCorsHeaders(origin: string | null, allowedOrigins: string[]): HeadersInit {
-  const isAllowed = origin !== null && allowedOrigins.includes(origin);
-  return {
-    'Access-Control-Allow-Origin': isAllowed ? origin : allowedOrigins[0] ?? '',
-    'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+function isOriginAllowed(
+  origin: string | null,
+  allowedOrigins: string[],
+): boolean {
+  if (!origin) return true;
+  if (allowedOrigins.includes('*')) return true;
+  return allowedOrigins.includes(normalizeOrigin(origin));
+}
+
+function buildCorsHeaders(
+  origin: string | null,
+  allowedOrigins: string[],
+): Record<string, string> {
+  const headers: Record<string, string> = {
+    'Access-Control-Allow-Headers':
+      'authorization, x-client-info, apikey, content-type, x-supabase-api-version',
     'Access-Control-Allow-Methods': 'POST, OPTIONS',
+    'Access-Control-Max-Age': '86400',
     Vary: 'Origin',
   };
+
+  if (allowedOrigins.includes('*')) {
+    headers['Access-Control-Allow-Origin'] = '*';
+  } else if (origin && allowedOrigins.includes(normalizeOrigin(origin))) {
+    headers['Access-Control-Allow-Origin'] = normalizeOrigin(origin);
+  } else if (!origin && allowedOrigins.length > 0) {
+    headers['Access-Control-Allow-Origin'] = allowedOrigins[0];
+  }
+
+  return headers;
 }
 
 function jsonResponse(
   body: Record<string, unknown>,
   status: number,
-  corsHeaders: HeadersInit,
+  corsHeaders: Record<string, string>,
 ): Response {
   return new Response(JSON.stringify(body), {
     status,
@@ -78,10 +117,14 @@ function jsonResponse(
 }
 
 function sanitizeText(value: string): string {
-  return value
-    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '')
-    .replace(/\r\n/g, '\n')
-    .trim();
+  const cleaned = Array.from(value)
+    .filter((char) => {
+      const code = char.charCodeAt(0);
+      return code === 9 || code === 10 || code === 13 || (code >= 32 && code !== 127);
+    })
+    .join('');
+
+  return cleaned.replace(/\r\n/g, '\n').trim();
 }
 
 async function sha256Hex(value: string): Promise<string> {
@@ -110,177 +153,199 @@ Deno.serve(async (req: Request) => {
   const allowedOrigins = getAllowedOrigins();
   const corsHeaders = buildCorsHeaders(origin, allowedOrigins);
 
-  if (req.method === 'OPTIONS') {
-    if (origin && !allowedOrigins.includes(origin)) {
+  try {
+    if (!isOriginAllowed(origin, allowedOrigins)) {
+      console.warn('[submit-testimonial] origin_rejected', { origin });
       return jsonResponse({ error: 'Origin not allowed.' }, 403, corsHeaders);
     }
-    return new Response(null, { status: 204, headers: corsHeaders });
-  }
 
-  if (origin && !allowedOrigins.includes(origin)) {
-    return jsonResponse({ error: 'Origin not allowed.' }, 403, corsHeaders);
-  }
+    if (req.method === 'OPTIONS') {
+      return new Response(null, { status: 204, headers: corsHeaders });
+    }
 
-  if (req.method !== 'POST') {
-    return jsonResponse({ error: 'Method not allowed.' }, 405, corsHeaders);
-  }
+    if (req.method !== 'POST') {
+      return jsonResponse({ error: 'Method not allowed.' }, 405, corsHeaders);
+    }
 
-  const supabaseUrl = Deno.env.get('SUPABASE_URL');
-  const serviceRoleKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
-  if (!supabaseUrl || !serviceRoleKey) {
-    return jsonResponse(
-      { error: 'Server configuration error.' },
-      500,
-      corsHeaders,
+    const supabaseUrl = Deno.env.get('SUPABASE_URL');
+    const serviceRoleKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
+    if (!supabaseUrl || !serviceRoleKey) {
+      return jsonResponse(
+        { error: 'Server configuration error.' },
+        500,
+        corsHeaders,
+      );
+    }
+
+    let rawBody: string;
+    try {
+      rawBody = await req.text();
+    } catch {
+      return jsonResponse({ error: 'Invalid request body.' }, 400, corsHeaders);
+    }
+
+    if (new TextEncoder().encode(rawBody).length > MAX_BODY_BYTES) {
+      return jsonResponse({ error: 'Payload too large.' }, 413, corsHeaders);
+    }
+
+    let parsedJson: unknown;
+    try {
+      parsedJson = JSON.parse(rawBody);
+    } catch {
+      return jsonResponse({ error: 'Malformed JSON payload.' }, 400, corsHeaders);
+    }
+
+    const validation = submissionSchema.safeParse(parsedJson);
+    if (!validation.success) {
+      const firstIssue = validation.error.issues[0];
+      return jsonResponse(
+        {
+          error: firstIssue?.message ?? 'Validation failed.',
+        },
+        400,
+        corsHeaders,
+      );
+    }
+
+    const data = validation.data;
+
+    // Honeypot spam trap
+    if (data.website && data.website.trim().length > 0) {
+      return jsonResponse({ error: 'Submission rejected.' }, 400, corsHeaders);
+    }
+
+    const clientName = sanitizeText(data.client_name);
+    const companyName = data.company_name
+      ? sanitizeText(data.company_name) || null
+      : null;
+    const projectName = sanitizeText(data.project_name);
+    const message = sanitizeText(data.message);
+
+    if (clientName.length < 1 || projectName.length < 1 || message.length < 10) {
+      return jsonResponse(
+        { error: 'Please provide valid non-empty feedback details.' },
+        400,
+        corsHeaders,
+      );
+    }
+
+    const supabaseAdmin = createClient(supabaseUrl, serviceRoleKey, {
+      auth: { persistSession: false, autoRefreshToken: false },
+    });
+
+    const salt = Deno.env.get('RATE_LIMIT_SALT') ?? supabaseUrl;
+    const ipHash = await sha256Hex(`${salt}:${extractClientIp(req)}`);
+    const fingerprint = await sha256Hex(
+      `${clientName.toLowerCase()}|${projectName.toLowerCase()}|${message.toLowerCase()}`,
     );
-  }
 
-  let rawBody: string;
-  try {
-    rawBody = await req.text();
-  } catch {
-    return jsonResponse({ error: 'Invalid request body.' }, 400, corsHeaders);
-  }
+    const rateWindowIso = new Date(Date.now() - RATE_LIMIT_WINDOW_MS).toISOString();
+    const { count: recentIpCount, error: rateError } = await supabaseAdmin
+      .from('submission_rate_limits')
+      .select('id', { count: 'exact', head: true })
+      .eq('ip_hash', ipHash)
+      .gte('created_at', rateWindowIso);
 
-  if (new TextEncoder().encode(rawBody).length > MAX_BODY_BYTES) {
-    return jsonResponse({ error: 'Payload too large.' }, 413, corsHeaders);
-  }
+    if (rateError) {
+      console.error('[submit-testimonial] rate_limit_query_error', {
+        code: rateError.code,
+        message: rateError.message,
+      });
+      return jsonResponse(
+        { error: 'Unable to process submission right now.' },
+        500,
+        corsHeaders,
+      );
+    }
 
-  let parsedJson: unknown;
-  try {
-    parsedJson = JSON.parse(rawBody);
-  } catch {
-    return jsonResponse({ error: 'Malformed JSON payload.' }, 400, corsHeaders);
-  }
+    if ((recentIpCount ?? 0) >= MAX_SUBMISSIONS_PER_IP) {
+      return jsonResponse(
+        { error: 'Too many submissions. Please try again later.' },
+        429,
+        corsHeaders,
+      );
+    }
 
-  const validation = submissionSchema.safeParse(parsedJson);
-  if (!validation.success) {
-    const firstIssue = validation.error.issues[0];
+    const dupWindowIso = new Date(Date.now() - DUPLICATE_WINDOW_MS).toISOString();
+    const { count: dupCount, error: dupError } = await supabaseAdmin
+      .from('submission_rate_limits')
+      .select('id', { count: 'exact', head: true })
+      .eq('fingerprint', fingerprint)
+      .gte('created_at', dupWindowIso);
+
+    if (dupError) {
+      console.error('[submit-testimonial] duplicate_check_error', {
+        code: dupError.code,
+        message: dupError.message,
+      });
+      return jsonResponse(
+        { error: 'Unable to process submission right now.' },
+        500,
+        corsHeaders,
+      );
+    }
+
+    if ((dupCount ?? 0) > 0) {
+      return jsonResponse(
+        { error: 'This testimonial has already been submitted.' },
+        409,
+        corsHeaders,
+      );
+    }
+
+    // Record rate-limit entry before insert
+    const { error: rlInsertError } = await supabaseAdmin
+      .from('submission_rate_limits')
+      .insert({ ip_hash: ipHash, fingerprint });
+
+    if (rlInsertError) {
+      console.error('[submit-testimonial] rate_limit_insert_error', {
+        code: rlInsertError.code,
+        message: rlInsertError.message,
+      });
+      return jsonResponse(
+        { error: 'Unable to process submission right now.' },
+        500,
+        corsHeaders,
+      );
+    }
+
+    // Mass-assignment safe insert: explicitly list allowed fields and hardcode status = 'pending'
+    const { error: insertError } = await supabaseAdmin.from('testimonials').insert({
+      client_name: clientName,
+      company_name: companyName,
+      project_name: projectName,
+      rating: data.rating,
+      message,
+      publication_consent: true,
+      status: 'pending',
+    });
+
+    if (insertError) {
+      console.error('[submit-testimonial] testimonial_insert_error', {
+        code: insertError.code,
+        message: insertError.message,
+      });
+      return jsonResponse(
+        { error: 'Could not save testimonial. Please check your inputs and try again.' },
+        400,
+        corsHeaders,
+      );
+    }
+
     return jsonResponse(
       {
-        error: firstIssue?.message ?? 'Validation failed.',
+        ok: true,
+        message: 'Your testimonial has been submitted and is pending review.',
       },
-      400,
+      201,
       corsHeaders,
     );
-  }
-
-  const data = validation.data;
-
-  // Honeypot spam trap
-  if (data.website && data.website.trim().length > 0) {
-    return jsonResponse({ error: 'Submission rejected.' }, 400, corsHeaders);
-  }
-
-  const clientName = sanitizeText(data.client_name);
-  const companyName = data.company_name
-    ? sanitizeText(data.company_name) || null
-    : null;
-  const projectName = sanitizeText(data.project_name);
-  const message = sanitizeText(data.message);
-
-  if (clientName.length < 1 || projectName.length < 1 || message.length < 10) {
+  } catch {
     return jsonResponse(
-      { error: 'Please provide valid non-empty feedback details.' },
-      400,
-      corsHeaders,
-    );
-  }
-
-  const supabaseAdmin = createClient(supabaseUrl, serviceRoleKey, {
-    auth: { persistSession: false, autoRefreshToken: false },
-  });
-
-  const salt = Deno.env.get('RATE_LIMIT_SALT') ?? supabaseUrl;
-  const ipHash = await sha256Hex(`${salt}:${extractClientIp(req)}`);
-  const fingerprint = await sha256Hex(
-    `${clientName.toLowerCase()}|${projectName.toLowerCase()}|${message.toLowerCase()}`,
-  );
-
-  const rateWindowIso = new Date(Date.now() - RATE_LIMIT_WINDOW_MS).toISOString();
-  const { count: recentIpCount, error: rateError } = await supabaseAdmin
-    .from('submission_rate_limits')
-    .select('id', { count: 'exact', head: true })
-    .eq('ip_hash', ipHash)
-    .gte('created_at', rateWindowIso);
-
-  if (rateError) {
-    return jsonResponse(
-      { error: 'Unable to process submission right now.' },
+      { error: 'Unexpected error while processing your submission.' },
       500,
       corsHeaders,
     );
   }
-
-  if ((recentIpCount ?? 0) >= MAX_SUBMISSIONS_PER_IP) {
-    return jsonResponse(
-      { error: 'Too many submissions. Please try again later.' },
-      429,
-      corsHeaders,
-    );
-  }
-
-  const dupWindowIso = new Date(Date.now() - DUPLICATE_WINDOW_MS).toISOString();
-  const { count: dupCount, error: dupError } = await supabaseAdmin
-    .from('submission_rate_limits')
-    .select('id', { count: 'exact', head: true })
-    .eq('fingerprint', fingerprint)
-    .gte('created_at', dupWindowIso);
-
-  if (dupError) {
-    return jsonResponse(
-      { error: 'Unable to process submission right now.' },
-      500,
-      corsHeaders,
-    );
-  }
-
-  if ((dupCount ?? 0) > 0) {
-    return jsonResponse(
-      { error: 'This testimonial has already been submitted.' },
-      409,
-      corsHeaders,
-    );
-  }
-
-  // Record rate-limit entry before insert
-  const { error: rlInsertError } = await supabaseAdmin
-    .from('submission_rate_limits')
-    .insert({ ip_hash: ipHash, fingerprint });
-
-  if (rlInsertError) {
-    return jsonResponse(
-      { error: 'Unable to process submission right now.' },
-      500,
-      corsHeaders,
-    );
-  }
-
-  // Mass-assignment safe insert: explicitly list allowed fields and hardcode status = 'pending'
-  const { error: insertError } = await supabaseAdmin.from('testimonials').insert({
-    client_name: clientName,
-    company_name: companyName,
-    project_name: projectName,
-    rating: data.rating,
-    message,
-    publication_consent: true,
-    status: 'pending',
-  });
-
-  if (insertError) {
-    return jsonResponse(
-      { error: 'Could not save testimonial. Please check your inputs and try again.' },
-      400,
-      corsHeaders,
-    );
-  }
-
-  return jsonResponse(
-    {
-      ok: true,
-      message: 'Your testimonial has been submitted and is pending review.',
-    },
-    201,
-    corsHeaders,
-  );
 });

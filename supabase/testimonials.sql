@@ -350,16 +350,24 @@ ALTER TABLE public.testimonials FORCE ROW LEVEL SECURITY;
 ALTER TABLE public.audit_logs FORCE ROW LEVEL SECURITY;
 ALTER TABLE public.submission_rate_limits FORCE ROW LEVEL SECURITY;
 
--- Revoke broad default privileges
+-- Revoke broad default privileges from client roles
 REVOKE ALL ON public.profiles FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON public.testimonials FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON public.audit_logs FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON public.submission_rate_limits FROM PUBLIC, anon, authenticated;
 
+-- Grant server-side service_role full access (BYPASSRLS does not bypass table GRANTs)
+GRANT ALL ON public.profiles TO service_role;
+GRANT ALL ON public.testimonials TO service_role;
+GRANT ALL ON public.audit_logs TO service_role;
+GRANT ALL ON public.submission_rate_limits TO service_role;
+
 -- Public (anon) can ONLY read public-safe columns of approved testimonials.
+-- `status` is included so PostgREST filters (`status=eq.approved`) succeed
+-- without exposing internal columns (`publication_consent`, `reviewed_at`, `reviewed_by`).
 -- Direct INSERT/UPDATE/DELETE is denied for anon; submissions must go through
 -- the `submit-testimonial` Edge Function.
-GRANT SELECT (id, client_name, company_name, project_name, rating, message, submitted_at)
+GRANT SELECT (id, client_name, company_name, project_name, rating, message, status, submitted_at)
   ON public.testimonials TO anon;
 
 -- Authenticated users get table-level grants gated strictly by RLS policies.
@@ -398,7 +406,7 @@ DROP POLICY IF EXISTS "Public can read approved testimonials" ON public.testimon
 CREATE POLICY "Public can read approved testimonials"
   ON public.testimonials
   FOR SELECT
-  TO anon
+  TO anon, authenticated
   USING (status = 'approved');
 
 DROP POLICY IF EXISTS "Admins can read all testimonials" ON public.testimonials;
