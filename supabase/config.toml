@@ -1,0 +1,2 @@
+[functions.submit-testimonial]
+verify_jwt = false
