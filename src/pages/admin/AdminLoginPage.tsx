@@ -1,8 +1,8 @@
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { ArrowLeft, Lock } from 'lucide-react';
+import { ArrowLeft, Eye, EyeOff, Lock } from 'lucide-react';
 import { BrandLogo } from '@/components/shared/BrandLogo';
 import { SetupNotice } from '@/components/shared/SetupNotice';
 import { Button } from '@/components/ui/Button';
@@ -19,6 +19,8 @@ export function AdminLoginPage() {
   const { isAdmin, isLoading, signIn, authError } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
+  const passwordId = useId();
+  const [showPassword, setShowPassword] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -74,7 +76,7 @@ export function AdminLoginPage() {
             </p>
           </div>
 
-          <Card className="p-6 sm:p-8">
+          <Card className="rounded-2xl p-6 shadow-sm sm:p-8">
             <form
               onSubmit={handleSubmit(onSubmit)}
               noValidate
@@ -90,15 +92,58 @@ export function AdminLoginPage() {
                 {...register('email')}
               />
 
-              <Input
-                label="Password"
-                type="password"
-                autoComplete="current-password"
-                placeholder="Enter your password"
-                required
-                error={errors.password?.message}
-                {...register('password')}
-              />
+              <div className="w-full space-y-1.5">
+                <label
+                  htmlFor={passwordId}
+                  className="block text-sm font-medium text-[#101828]"
+                >
+                  Password
+                  <span className="ml-1 text-[#DC2626]" aria-hidden="true">
+                    *
+                  </span>
+                </label>
+                <div className="relative">
+                  <input
+                    id={passwordId}
+                    type={showPassword ? 'text' : 'password'}
+                    autoComplete="current-password"
+                    placeholder="Enter your password"
+                    required
+                    aria-invalid={Boolean(errors.password?.message)}
+                    aria-describedby={
+                      errors.password?.message ? `${passwordId}-error` : undefined
+                    }
+                    className={`w-full rounded-lg border bg-white py-2.5 pl-3.5 pr-10 text-sm text-[#101828] placeholder:text-[#667085]/70 transition-colors duration-150 ${
+                      errors.password?.message
+                        ? 'border-[#DC2626] focus:border-[#DC2626]'
+                        : 'border-[#E5EAF2] focus:border-[#0866F5]'
+                    }`}
+                    {...register('password')}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((prev) => !prev)}
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    aria-pressed={showPassword}
+                    className="absolute inset-y-0 right-0 flex items-center px-3 text-[#667085] hover:text-[#101828] cursor-pointer"
+                  >
+                    {showPassword ? (
+                      <EyeOff className="h-4 w-4" aria-hidden="true" />
+                    ) : (
+                      <Eye className="h-4 w-4" aria-hidden="true" />
+                    )}
+                  </button>
+                </div>
+                {errors.password?.message && (
+                  <p
+                    id={`${passwordId}-error`}
+                    role="alert"
+                    className="text-xs font-medium text-[#DC2626]"
+                  >
+                    {errors.password.message}
+                  </p>
+                )}
+              </div>
 
               {displayedError && (
                 <div

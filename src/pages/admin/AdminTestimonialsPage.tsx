@@ -5,6 +5,7 @@ import {
   ChevronRight,
   Edit3,
   Eye,
+  RotateCcw,
   Search,
   Trash2,
   X,
@@ -36,6 +37,7 @@ interface AdminTestimonialsPageProps {
 type ConfirmAction =
   | { type: 'approve'; testimonial: Testimonial }
   | { type: 'reject'; testimonial: Testimonial }
+  | { type: 'pending'; testimonial: Testimonial }
   | { type: 'delete'; testimonial: Testimonial }
   | null;
 
@@ -109,6 +111,16 @@ export function AdminTestimonialsPage({
           type: 'info',
           title: 'Testimonial rejected',
           description: `${confirmAction.testimonial.client_name}'s review is hidden from public pages.`,
+        });
+      } else if (confirmAction.type === 'pending') {
+        await updateStatusMutation.mutateAsync({
+          id: confirmAction.testimonial.id,
+          status: 'pending',
+        });
+        showToast({
+          type: 'info',
+          title: 'Moved to pending',
+          description: `${confirmAction.testimonial.client_name}'s review is back in pending review and hidden publicly.`,
         });
       } else if (confirmAction.type === 'delete') {
         await deleteMutation.mutateAsync(confirmAction.testimonial.id);
@@ -361,6 +373,22 @@ export function AdminTestimonialsPage({
                               <X className="h-4 w-4" aria-hidden="true" />
                             </Button>
                           )}
+                          {item.status !== 'pending' && (
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              aria-label={`Move ${item.client_name} to pending`}
+                              className="text-[#2563EB] hover:bg-[#EFF6FF] hover:text-[#1D4ED8]"
+                              onClick={() =>
+                                setConfirmAction({
+                                  type: 'pending',
+                                  testimonial: item,
+                                })
+                              }
+                            >
+                              <RotateCcw className="h-4 w-4" aria-hidden="true" />
+                            </Button>
+                          )}
                           <Button
                             variant="ghost"
                             size="sm"
@@ -424,6 +452,7 @@ export function AdminTestimonialsPage({
         onClose={() => setSelectedTestimonial(null)}
         onApprove={(t) => setConfirmAction({ type: 'approve', testimonial: t })}
         onReject={(t) => setConfirmAction({ type: 'reject', testimonial: t })}
+        onPending={(t) => setConfirmAction({ type: 'pending', testimonial: t })}
         onEdit={(t) => setEditingTestimonial(t)}
         onDelete={(t) => setConfirmAction({ type: 'delete', testimonial: t })}
         isUpdating={
@@ -458,21 +487,27 @@ export function AdminTestimonialsPage({
             ? 'Approve Testimonial'
             : confirmAction?.type === 'reject'
               ? 'Reject Testimonial'
-              : 'Delete Testimonial'
+              : confirmAction?.type === 'pending'
+                ? 'Move Testimonial to Pending'
+                : 'Delete Testimonial'
         }
         description={
           confirmAction?.type === 'approve'
             ? `Approve and publish ${confirmAction.testimonial.client_name}'s testimonial on the public site?`
             : confirmAction?.type === 'reject'
               ? `Reject ${confirmAction.testimonial.client_name}'s testimonial? It will remain hidden from public visitors.`
-              : `Permanently delete ${confirmAction?.testimonial.client_name}'s testimonial? This cannot be undone.`
+              : confirmAction?.type === 'pending'
+                ? `Move ${confirmAction.testimonial.client_name}'s testimonial back to pending? It will be unpublished from the public site.`
+                : `Permanently delete ${confirmAction?.testimonial.client_name}'s testimonial? This cannot be undone.`
         }
         confirmLabel={
           confirmAction?.type === 'approve'
             ? 'Approve & Publish'
             : confirmAction?.type === 'reject'
               ? 'Reject'
-              : 'Delete Permanently'
+              : confirmAction?.type === 'pending'
+                ? 'Move to Pending'
+                : 'Delete Permanently'
         }
       />
     </div>

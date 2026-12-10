@@ -1,4 +1,4 @@
-import { Check, Edit3, Trash2, X } from 'lucide-react';
+import { Check, Edit3, RotateCcw, Trash2, X } from 'lucide-react';
 import { Modal } from '@/components/ui/Modal';
 import { Button } from '@/components/ui/Button';
 import { StatusBadge } from '@/components/ui/Badge';
@@ -13,6 +13,7 @@ interface TestimonialDetailModalProps {
   onClose: () => void;
   onApprove: (testimonial: Testimonial) => void;
   onReject: (testimonial: Testimonial) => void;
+  onPending: (testimonial: Testimonial) => void;
   onEdit: (testimonial: Testimonial) => void;
   onDelete: (testimonial: Testimonial) => void;
   isUpdating?: boolean;
@@ -23,6 +24,7 @@ export function TestimonialDetailModal({
   onClose,
   onApprove,
   onReject,
+  onPending,
   onEdit,
   onDelete,
   isUpdating = false,
@@ -115,6 +117,17 @@ export function TestimonialDetailModal({
               >
                 <X className="h-4 w-4" aria-hidden="true" />
                 Reject
+              </Button>
+            )}
+            {testimonial.status !== 'pending' && (
+              <Button
+                variant="outline"
+                size="sm"
+                disabled={isUpdating}
+                onClick={() => onPending(testimonial)}
+              >
+                <RotateCcw className="h-4 w-4" aria-hidden="true" />
+                Move to Pending
               </Button>
             )}
             <Button

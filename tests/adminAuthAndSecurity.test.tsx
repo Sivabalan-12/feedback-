@@ -154,6 +154,30 @@ describe('Admin authorization & testimonial management', () => {
       );
     });
 
+    // Move approved testimonial back to pending flow
+    mockListAdmin.mockResolvedValue({
+      items: [{ ...sampleTestimonial, status: 'approved' }],
+      totalCount: 1,
+      page: 1,
+      pageSize: 10,
+      totalPages: 1,
+    });
+    await user.click(screen.getByRole('button', { name: /edit david kim/i }));
+    await user.click(screen.getByRole('button', { name: /save changes/i }));
+    await waitFor(() => {
+      expect(mockEdit).toHaveBeenCalled();
+    });
+    await user.click(
+      await screen.findByRole('button', { name: /move david kim to pending/i }),
+    );
+    await user.click(screen.getByRole('button', { name: /move to pending/i }));
+    await waitFor(() => {
+      expect(mockUpdateStatus).toHaveBeenCalledWith(
+        sampleTestimonial.id,
+        'pending',
+      );
+    });
+
     // Edit flow
     await user.click(screen.getByRole('button', { name: /edit david kim/i }));
     const projectInput = screen.getByLabelText(/project name/i);

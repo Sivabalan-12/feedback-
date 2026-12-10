@@ -105,7 +105,7 @@ describe('Public testimonials visibility', () => {
     );
 
     expect(
-      await screen.findByText(/no testimonials match this filter/i),
+      await screen.findByText(/no published testimonials yet/i),
     ).toBeInTheDocument();
   });
 });

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, NavLink, Outlet } from 'react-router-dom';
-import { Menu, X } from 'lucide-react';
+import { Menu, Pencil, X } from 'lucide-react';
 import { BrandLogo } from '@/components/shared/BrandLogo';
 import { SetupNotice } from '@/components/shared/SetupNotice';
 import { Button } from '@/components/ui/Button';
@@ -11,7 +11,7 @@ export function PublicLayout() {
 
   const navLinkClass = ({ isActive }: { isActive: boolean }) =>
     `text-sm font-medium transition-colors ${
-      isActive ? 'text-[#2563EB]' : 'text-[#667085] hover:text-[#101828]'
+      isActive ? 'text-[#0866F5]' : 'text-[#667085] hover:text-[#101828]'
     }`;
 
   return (
@@ -24,14 +24,14 @@ export function PublicLayout() {
           </Link>
 
           <nav aria-label="Primary navigation" className="hidden items-center gap-7 md:flex">
-            <NavLink to="/" end className={navLinkClass}>
-              Home
-            </NavLink>
             <NavLink to="/testimonials" className={navLinkClass}>
               Testimonials
             </NavLink>
             <Link to="/review">
-              <Button size="sm">Give a Review</Button>
+              <Button size="sm" className="px-4">
+                <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+                Share a Review
+              </Button>
             </Link>
           </nav>
 
@@ -73,7 +73,10 @@ export function PublicLayout() {
                 onClick={() => setMobileMenuOpen(false)}
                 className="pt-1"
               >
-                <Button className="w-full">Give a Review</Button>
+                <Button className="w-full">
+                  <Pencil className="h-4 w-4" aria-hidden="true" />
+                  Share a Review
+                </Button>
               </Link>
             </nav>
           </div>
@@ -84,7 +87,7 @@ export function PublicLayout() {
         <Outlet />
       </main>
 
-      <footer className="border-t border-[#E5EAF2] bg-[#F5F8FF]/50">
+      <footer className="border-t border-[#E5EAF2] bg-[#F8FAFC]">
         <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-8 text-sm text-[#667085] sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
           <div className="flex items-center gap-3">
             <BrandLogo size="sm" />
@@ -100,7 +103,7 @@ export function PublicLayout() {
               Testimonials
             </Link>
             <Link to="/review" className="hover:text-[#101828]">
-              Give a Review
+              Share a Review
             </Link>
             <Link to="/admin/login" className="hover:text-[#101828]">
               Admin

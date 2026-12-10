@@ -11,7 +11,7 @@ export function BrandLogo({ showName = true, size = 'md' }: BrandLogoProps) {
   return (
     <span className="inline-flex items-center gap-2.5">
       <span
-        className={`inline-flex ${iconBox} items-center justify-center rounded-lg bg-[#2563EB] text-white shadow-2xs`}
+        className={`inline-flex ${iconBox} items-center justify-center rounded-lg bg-[#0866F5] text-white shadow-2xs`}
         aria-hidden="true"
       >
         <svg viewBox="0 0 24 24" className="h-5 w-5 fill-none stroke-current" strokeWidth="2.2">

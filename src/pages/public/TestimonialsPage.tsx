@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ChevronLeft, ChevronRight, MessageSquarePlus } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Pencil } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { TestimonialCardSkeleton } from '@/components/ui/Skeleton';
@@ -85,8 +85,8 @@ export function TestimonialsPage() {
 
             <Link to="/review">
               <Button size="md">
-                <MessageSquarePlus className="h-4 w-4" aria-hidden="true" />
-                Give a Review
+                <Pencil className="h-4 w-4" aria-hidden="true" />
+                Share a Review
               </Button>
             </Link>
           </div>
@@ -95,7 +95,7 @@ export function TestimonialsPage() {
         {/* Content */}
         <div className="mt-8">
           {query.isLoading ? (
-            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
               {Array.from({ length: 6 }).map((_, idx) => (
                 <TestimonialCardSkeleton key={idx} />
               ))}
@@ -117,7 +117,9 @@ export function TestimonialsPage() {
           ) : items.length === 0 ? (
             <Card className="bg-[#F5F8FF]/50 p-12 text-center">
               <p className="text-base font-semibold text-[#101828]">
-                No testimonials match this filter
+                {ratingFilter !== null
+                  ? 'No testimonials match this filter'
+                  : 'No published testimonials yet'}
               </p>
               <p className="mt-1.5 text-sm text-[#667085]">
                 {ratingFilter !== null
@@ -144,7 +146,7 @@ export function TestimonialsPage() {
             </Card>
           ) : (
             <>
-              <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
                 {items.map((testimonial) => (
                   <PublicTestimonialCard
                     key={testimonial.id}
