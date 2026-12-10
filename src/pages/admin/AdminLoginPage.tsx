@@ -2,7 +2,7 @@ import { useId, useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { ArrowLeft, Eye, EyeOff, Lock } from 'lucide-react';
+import { AlertCircle, ArrowLeft, Eye, EyeOff, Lock } from 'lucide-react';
 import { BrandLogo } from '@/components/shared/BrandLogo';
 import { SetupNotice } from '@/components/shared/SetupNotice';
 import { Button } from '@/components/ui/Button';
@@ -113,7 +113,7 @@ export function AdminLoginPage() {
                     aria-describedby={
                       errors.password?.message ? `${passwordId}-error` : undefined
                     }
-                    className={`w-full rounded-lg border bg-white py-2.5 pl-3.5 pr-10 text-sm text-[#101828] placeholder:text-[#667085]/70 transition-colors duration-150 ${
+                    className={`w-full rounded-lg border bg-white py-2.5 pl-3.5 pr-10 text-sm text-[#101828] placeholder:text-[#667085]/70 transition-colors duration-150 focus:outline-none ${
                       errors.password?.message
                         ? 'border-[#DC2626] focus:border-[#DC2626]'
                         : 'border-[#E5EAF2] focus:border-[#0866F5]'
@@ -148,9 +148,16 @@ export function AdminLoginPage() {
               {displayedError && (
                 <div
                   role="alert"
-                  className="rounded-lg border border-[#FECACA] bg-[#FEF2F2] px-3.5 py-2.5 text-xs font-medium text-[#B91C1C]"
+                  className="flex items-start gap-2.5 rounded-lg border border-[#FECACA] bg-[#FEF2F2] px-3.5 py-2.5 text-xs text-[#B91C1C]"
                 >
-                  {displayedError}
+                  <AlertCircle
+                    className="mt-0.5 h-4 w-4 shrink-0 text-[#DC2626]"
+                    aria-hidden="true"
+                  />
+                  <div>
+                    <p className="font-semibold text-[#991B1B]">Sign-in failed</p>
+                    <p className="mt-0.5 font-medium">{displayedError}</p>
+                  </div>
                 </div>
               )}
 
@@ -160,8 +167,8 @@ export function AdminLoginPage() {
                 isLoading={isSubmitting}
                 className="w-full"
               >
-                <Lock className="h-4 w-4" aria-hidden="true" />
-                Sign In
+                {!isSubmitting && <Lock className="h-4 w-4" aria-hidden="true" />}
+                {isSubmitting ? 'Signing in...' : 'Sign In'}
               </Button>
             </form>
           </Card>

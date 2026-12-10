@@ -146,10 +146,10 @@ export function SelectDropdown<T extends string = string>({
         aria-controls={listboxId}
         onClick={toggleOpen}
         onKeyDown={handleKeyDown}
-        className={`flex w-full min-w-[148px] items-center justify-between gap-2.5 rounded-xl border bg-white font-medium text-[#101828] shadow-2xs transition-all duration-150 cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 ${heightClass} ${
+        className={`flex w-full min-w-[148px] items-center justify-between gap-2.5 rounded-xl border bg-white font-medium text-[#101828] shadow-2xs transition-all duration-150 cursor-pointer focus:outline-none focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 ${heightClass} ${
           isOpen
-            ? 'border-[#0866F5] ring-2 ring-[#0866F5]/15'
-            : 'border-[#E5EAF2] hover:border-[#CBD5E1] hover:bg-[#F8FAFC]'
+            ? 'border-[#0866F5]'
+            : 'border-[#E5EAF2] hover:border-[#CBD5E1] hover:bg-[#F8FAFC] focus-visible:border-[#0866F5]'
         }`}
       >
         <span className="truncate">{selectedOption?.label}</span>
@@ -166,42 +166,42 @@ export function SelectDropdown<T extends string = string>({
         role="listbox"
         aria-label={ariaLabel}
         aria-hidden={!isOpen}
-        className={`absolute right-0 z-50 mt-1.5 min-w-full w-max max-w-[260px] origin-top-right rounded-xl border border-[#E5EAF2] bg-white p-1.5 shadow-lg transition-all duration-150 ${
+        className={`absolute left-0 z-50 mt-1.5 min-w-full w-max max-w-[260px] origin-top-left space-y-0.5 rounded-xl border border-[#E5EAF2] bg-white p-1.5 shadow-lg transition-all duration-150 ease-out ${
           isOpen
             ? 'pointer-events-auto scale-100 opacity-100'
             : 'pointer-events-none scale-95 opacity-0'
         }`}
       >
-        {isOpen &&
-          options.map((option, index) => {
-            const isSelected = option.value === value;
-            const isHighlighted = index === highlightedIndex;
-            return (
-              <button
-                key={option.value}
-                type="button"
-                role="option"
-                aria-selected={isSelected}
-                onMouseEnter={() => setHighlightedIndex(index)}
-                onClick={() => selectIndex(index)}
-                className={`flex w-full items-center justify-between gap-3 rounded-lg px-3 py-2 text-left text-sm transition-colors cursor-pointer ${
-                  isSelected
-                    ? 'bg-[#EFF6FF] font-medium text-[#0866F5]'
-                    : isHighlighted
-                      ? 'bg-[#F5F8FF] text-[#101828]'
-                      : 'text-[#101828] hover:bg-[#F5F8FF]'
-                }`}
-              >
-                <span className="truncate">{option.label}</span>
-                {isSelected && (
-                  <Check
-                    className="h-4 w-4 shrink-0 text-[#0866F5]"
-                    aria-hidden="true"
-                  />
-                )}
-              </button>
-            );
-          })}
+        {options.map((option, index) => {
+          const isSelected = option.value === value;
+          const isHighlighted = index === highlightedIndex;
+          return (
+            <button
+              key={option.value}
+              type="button"
+              role="option"
+              tabIndex={isOpen ? 0 : -1}
+              aria-selected={isSelected}
+              onMouseEnter={() => setHighlightedIndex(index)}
+              onClick={() => selectIndex(index)}
+              className={`flex w-full items-center justify-between gap-3 rounded-lg px-3 py-2 text-left text-sm transition-colors cursor-pointer focus:outline-none focus-visible:outline-none ${
+                isSelected
+                  ? 'bg-[#EFF6FF] font-medium text-[#0866F5]'
+                  : isHighlighted
+                    ? 'bg-[#F5F8FF] text-[#101828]'
+                    : 'text-[#101828] hover:bg-[#F5F8FF]'
+              }`}
+            >
+              <span className="truncate">{option.label}</span>
+              {isSelected && (
+                <Check
+                  className="h-4 w-4 shrink-0 text-[#0866F5]"
+                  aria-hidden="true"
+                />
+              )}
+            </button>
+          );
+        })}
       </div>
     </div>
   );

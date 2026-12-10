@@ -1,3 +1,5 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -122,6 +124,17 @@ describe('Public TestimonialsPage dropdowns, loading, error & empty states', () 
   });
 });
 
+describe('Single-border focus styling', () => {
+  it('avoids global *:focus-visible double-border rules on form inputs and textareas', () => {
+    const css = fs.readFileSync(
+      path.resolve(process.cwd(), 'src', 'styles', 'index.css'),
+      'utf8',
+    );
+    expect(css).not.toContain('*:focus-visible');
+    expect(css).toContain('outline: none');
+  });
+});
+
 describe('AdminTestimonialsPage empty, error & dropdown states', () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -164,5 +177,16 @@ describe('AdminTestimonialsPage empty, error & dropdown states', () => {
     await user.click(screen.getByRole('option', { name: 'Approved' }));
 
     expect(await screen.findByText(/no results found/i)).toBeInTheDocument();
+  });
+});
+
+describe('Single-border focus styling', () => {
+  it('avoids global *:focus-visible double-border rules on form inputs and textareas', () => {
+    const css = fs.readFileSync(
+      path.resolve(process.cwd(), 'src', 'styles', 'index.css'),
+      'utf8',
+    );
+    expect(css).not.toContain('*:focus-visible');
+    expect(css).toContain('outline: none');
   });
 });

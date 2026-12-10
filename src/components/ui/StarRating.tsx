@@ -128,7 +128,7 @@ export function StarRatingInput({
               onMouseEnter={() => setHovered(star)}
               onKeyDown={(e) => handleKeyDown(e, star)}
               className={`rounded-md p-1.5 transition-transform duration-100 hover:scale-105 cursor-pointer ${
-                isSelected ? 'bg-white shadow-2xs ring-1 ring-[#2563EB]/25' : ''
+                isSelected ? 'bg-white shadow-2xs' : ''
               }`}
             >
               <Star

@@ -317,7 +317,7 @@ export function AdminDashboardPage() {
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search client or project..."
                 aria-label="Search submissions by client or project"
-                className="h-9 w-full rounded-xl border border-[#E5EAF2] bg-white pl-9 pr-3 text-sm text-[#101828] placeholder:text-[#667085]/70 sm:w-56"
+                className="h-9 w-full rounded-xl border border-[#E5EAF2] bg-white pl-9 pr-3 text-sm text-[#101828] placeholder:text-[#667085]/70 transition-colors focus:border-[#0866F5] focus:outline-none sm:w-56"
               />
             </div>
 

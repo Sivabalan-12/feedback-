@@ -1,7 +1,7 @@
 import { useNavigate } from 'react-router-dom';
 import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { ShieldCheck } from 'lucide-react';
+import { AlertCircle, ShieldCheck } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Input } from '@/components/ui/Input';
@@ -140,7 +140,7 @@ export function ReviewPage() {
               <label className="flex cursor-pointer items-start gap-3">
                 <input
                   type="checkbox"
-                  className="mt-0.5 h-4 w-4 rounded border-[#E5EAF2] text-[#2563EB] focus:ring-[#2563EB]"
+                  className="mt-0.5 h-4 w-4 rounded border-[#E5EAF2] accent-[#0866F5]"
                   {...register('publication_consent')}
                 />
                 <span className="text-xs leading-relaxed text-[#101828]">
@@ -162,12 +162,23 @@ export function ReviewPage() {
             {submitMutation.isError && (
               <div
                 role="alert"
-                className="rounded-lg border border-[#FECACA] bg-[#FEF2F2] px-4 py-3 text-sm text-[#B91C1C]"
+                className="flex items-start gap-3 rounded-lg border border-[#FECACA] bg-[#FEF2F2] px-4 py-3 text-sm text-[#B91C1C]"
               >
-                {getErrorMessage(
-                  submitMutation.error,
-                  'Could not submit your testimonial. Please try again.',
-                )}
+                <AlertCircle
+                  className="mt-0.5 h-4 w-4 shrink-0 text-[#DC2626]"
+                  aria-hidden="true"
+                />
+                <div>
+                  <p className="font-medium text-[#991B1B]">
+                    Unable to submit review
+                  </p>
+                  <p className="mt-0.5 text-xs text-[#B91C1C]">
+                    {getErrorMessage(
+                      submitMutation.error,
+                      'Your review could not be submitted. Please try again.',
+                    )}
+                  </p>
+                </div>
               </div>
             )}
 
@@ -183,7 +194,7 @@ export function ReviewPage() {
                 isLoading={submitMutation.isPending}
                 className="w-full sm:w-auto"
               >
-                Submit Testimonial
+                {submitMutation.isPending ? 'Submitting...' : 'Submit Testimonial'}
               </Button>
             </div>
           </form>

@@ -132,7 +132,7 @@ export function AdminSettingsPage() {
             readOnly
             value={reviewLink}
             aria-label="Reusable public review URL"
-            className="h-10 flex-1 rounded-lg border border-[#E5EAF2] bg-[#F5F8FF] px-3.5 font-mono text-sm text-[#101828]"
+            className="h-10 flex-1 rounded-lg border border-[#E5EAF2] bg-[#F5F8FF] px-3.5 font-mono text-sm text-[#101828] transition-colors focus:border-[#0866F5] focus:outline-none"
           />
           <Button onClick={handleCopyLink}>
             <Copy className="h-4 w-4" aria-hidden="true" />

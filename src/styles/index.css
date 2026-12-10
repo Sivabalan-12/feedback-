@@ -22,8 +22,22 @@
     scroll-behavior: smooth;
   }
 
-  *:focus-visible {
+  /* Keep keyboard focus visible without creating double borders on bordered form controls */
+  a:focus-visible,
+  button:focus-visible,
+  [role="radio"]:focus-visible,
+  input[type="checkbox"]:focus-visible {
     outline: 2px solid #0866F5;
     outline-offset: 2px;
+  }
+
+  input:not([type="checkbox"]):not([type="radio"]):focus,
+  input:not([type="checkbox"]):not([type="radio"]):focus-visible,
+  textarea:focus,
+  textarea:focus-visible,
+  select:focus,
+  select:focus-visible {
+    outline: none;
+    box-shadow: none;
   }
 }

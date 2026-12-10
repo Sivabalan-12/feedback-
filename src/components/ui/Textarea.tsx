@@ -72,10 +72,10 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
           aria-describedby={
             error ? errorId : helperText ? helperId : undefined
           }
-          className={`w-full rounded-lg border bg-white px-3.5 py-2.5 text-sm text-[#101828] placeholder:text-[#667085]/70 transition-colors duration-150 ${
+          className={`w-full rounded-lg border bg-white px-3.5 py-2.5 text-sm text-[#101828] placeholder:text-[#667085]/70 transition-colors duration-150 focus:outline-none ${
             error
               ? 'border-[#DC2626] focus:border-[#DC2626]'
-              : 'border-[#E5EAF2] focus:border-[#2563EB]'
+              : 'border-[#E5EAF2] focus:border-[#0866F5]'
           } disabled:bg-[#F5F8FF] disabled:text-[#667085] ${className}`}
           {...props}
         />
