@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Input } from '@/components/ui/Input';
 import { Skeleton } from '@/components/ui/Skeleton';
+import { EmptyState, ErrorState } from '@/components/ui/StateDisplay';
 import { useAuth } from '@/features/auth/context/authContextStore';
 import {
   changePasswordSchema,
@@ -225,12 +226,22 @@ export function AdminSettingsPage() {
             <Skeleton className="h-10 w-full" />
           </div>
         ) : auditQuery.isError ? (
-          <div className="p-6 text-sm text-[#DC2626]">
-            Unable to load audit logs.
+          <div className="p-5">
+            <ErrorState
+              compact
+              title="Unable to Load Audit Logs"
+              message="We could not retrieve recent audit events right now."
+              onRetry={() => auditQuery.refetch()}
+            />
           </div>
         ) : (auditQuery.data ?? []).length === 0 ? (
-          <div className="p-8 text-center text-sm text-[#667085]">
-            No audit events recorded yet.
+          <div className="p-5">
+            <EmptyState
+              compact
+              icon={<Shield className="h-5 w-5" />}
+              title="No Audit Events Yet"
+              description="Administrative actions on testimonials will appear here."
+            />
           </div>
         ) : (
           <div className="overflow-x-auto">

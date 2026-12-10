@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/Button';
 import { StatusBadge } from '@/components/ui/Badge';
 import { StarRatingDisplay } from '@/components/ui/StarRating';
 import { Skeleton } from '@/components/ui/Skeleton';
+import { ErrorState } from '@/components/ui/StateDisplay';
 import { formatDateTime } from '@/lib/utils/format';
 import { useTestimonialAuditLogs } from '@/features/testimonials/hooks/useAdminTestimonials';
 import type { Testimonial } from '@/types/database';
@@ -163,9 +164,12 @@ export function TestimonialDetailModal({
               <Skeleton className="h-8 w-full" />
             </div>
           ) : auditQuery.isError ? (
-            <p className="text-xs text-[#DC2626]">
-              Could not load audit history.
-            </p>
+            <ErrorState
+              compact
+              title="Unable to Load Audit History"
+              message="Could not retrieve the audit trail for this testimonial."
+              onRetry={() => auditQuery.refetch()}
+            />
           ) : (auditQuery.data ?? []).length === 0 ? (
             <p className="text-xs text-[#667085]">No audit records yet.</p>
           ) : (

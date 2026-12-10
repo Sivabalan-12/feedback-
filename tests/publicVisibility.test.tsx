@@ -105,7 +105,10 @@ describe('Public testimonials visibility', () => {
     );
 
     expect(
-      await screen.findByText(/no published testimonials yet/i),
+      await screen.findByText(/no reviews yet/i),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/be the first to share your experience\./i),
     ).toBeInTheDocument();
   });
 });

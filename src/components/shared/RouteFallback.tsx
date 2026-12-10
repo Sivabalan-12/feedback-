@@ -1,12 +1,5 @@
-import { Loader2 } from 'lucide-react';
+import { LoadingState } from '@/components/ui/StateDisplay';
 
 export function RouteFallback() {
-  return (
-    <div className="flex min-h-[50vh] items-center justify-center">
-      <Loader2
-        className="h-6 w-6 animate-spin text-[#2563EB]"
-        aria-label="Loading page"
-      />
-    </div>
-  );
+  return <LoadingState message="Loading page..." className="min-h-[50vh]" />;
 }

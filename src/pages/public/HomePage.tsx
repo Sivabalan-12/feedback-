@@ -9,6 +9,7 @@ import {
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Skeleton, TestimonialCardSkeleton } from '@/components/ui/Skeleton';
+import { EmptyState, ErrorState } from '@/components/ui/StateDisplay';
 import { PublicTestimonialCard } from '@/features/testimonials/components/PublicTestimonialCard';
 import {
   useFeaturedTestimonials,
@@ -104,34 +105,25 @@ export function HomePage() {
                 <TestimonialCardSkeleton />
               </div>
             ) : featuredQuery.isError ? (
-              <Card className="p-8 text-center">
-                <p className="text-sm font-medium text-[#DC2626]">
-                  Could not load featured testimonials right now.
-                </p>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="mt-4"
-                  onClick={() => featuredQuery.refetch()}
-                >
-                  Try again
-                </Button>
-              </Card>
+              <ErrorState
+                title="Unable to Load Testimonials"
+                message="We could not load featured testimonials right now. Please try again."
+                onRetry={() => featuredQuery.refetch()}
+              />
             ) : featured.length === 0 ? (
-              <Card className="bg-white p-10 text-center">
-                <p className="text-base font-semibold text-[#101828]">
-                  No published testimonials yet
-                </p>
-                <p className="mt-1.5 text-sm text-[#667085]">
-                  Approved client reviews will appear here once published.
-                </p>
-                <Link to="/review" className="mt-5 inline-block">
-                  <Button size="sm">
-                    <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
-                    Be the first to share a review
-                  </Button>
-                </Link>
-              </Card>
+              <EmptyState
+                icon={<MessageSquareQuote className="h-5 w-5" />}
+                title="No Reviews Yet"
+                description="Be the first to share your experience."
+                action={
+                  <Link to="/review">
+                    <Button size="sm">
+                      <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+                      Share a Review
+                    </Button>
+                  </Link>
+                }
+              />
             ) : (
               <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
                 {featured.map((item) => (
@@ -154,9 +146,12 @@ export function HomePage() {
           </h2>
 
           {statsQuery.isError ? (
-            <div className="rounded-xl border border-[#FECACA] bg-[#FEF2F2] p-4 text-sm text-[#B91C1C]">
-              Unable to load live testimonial statistics right now.
-            </div>
+            <ErrorState
+              compact
+              title="Unable to Load Statistics"
+              message="We could not load live testimonial statistics right now."
+              onRetry={() => statsQuery.refetch()}
+            />
           ) : (
             <div className="grid gap-4 sm:grid-cols-3">
               <Card className="p-6">

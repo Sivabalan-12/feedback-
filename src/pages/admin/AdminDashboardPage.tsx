@@ -7,8 +7,10 @@ import {
   Clock,
   Copy,
   Eye,
+  Inbox,
   MessageSquareText,
   Search,
+  SearchX,
   Star,
   X,
   XCircle,
@@ -17,7 +19,12 @@ import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { StatusBadge } from '@/components/ui/Badge';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
-import { Skeleton } from '@/components/ui/Skeleton';
+import {
+  SelectDropdown,
+  type DropdownOption,
+} from '@/components/ui/SelectDropdown';
+import { Skeleton, TableSkeleton } from '@/components/ui/Skeleton';
+import { EmptyState, ErrorState } from '@/components/ui/StateDisplay';
 import { StarRatingDisplay } from '@/components/ui/StarRating';
 import { TestimonialDetailModal } from '@/features/testimonials/components/TestimonialDetailModal';
 import { EditTestimonialModal } from '@/features/testimonials/components/EditTestimonialModal';
@@ -40,6 +47,18 @@ type PendingConfirmAction =
   | { type: 'pending'; testimonial: Testimonial }
   | { type: 'delete'; testimonial: Testimonial }
   | null;
+
+const STATUS_OPTIONS: readonly DropdownOption<TestimonialStatus | 'all'>[] = [
+  { value: 'all', label: 'All statuses' },
+  { value: 'pending', label: 'Pending' },
+  { value: 'approved', label: 'Approved' },
+  { value: 'rejected', label: 'Rejected' },
+];
+
+const SORT_OPTIONS: readonly DropdownOption<AdminSortOrder>[] = [
+  { value: 'newest', label: 'Newest first' },
+  { value: 'oldest', label: 'Oldest first' },
+];
 
 export function AdminDashboardPage() {
   const [search, setSearch] = useState('');
@@ -238,10 +257,12 @@ export function AdminDashboardPage() {
 
       {/* Stats Grid */}
       {statsQuery.isError ? (
-        <Card className="border-[#FECACA] bg-[#FEF2F2] p-4 text-sm text-[#B91C1C]">
-          Unable to load dashboard statistics. Ensure you are signed in as an
-          admin and database migrations are applied.
-        </Card>
+        <ErrorState
+          compact
+          title="Unable to Load Statistics"
+          message="We could not retrieve dashboard metrics right now. Please try again."
+          onRetry={() => statsQuery.refetch()}
+        />
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
           {statCards.map((item) => {
@@ -273,8 +294,8 @@ export function AdminDashboardPage() {
       )}
 
       {/* Recent Submissions Table */}
-      <Card className="overflow-hidden">
-        <div className="flex flex-col gap-4 border-b border-[#E5EAF2] p-5 lg:flex-row lg:items-center lg:justify-between">
+      <Card>
+        <div className="relative z-20 flex flex-col gap-4 border-b border-[#E5EAF2] p-5 lg:flex-row lg:items-center lg:justify-between">
           <div>
             <h2 className="text-base font-semibold text-[#101828]">
               Recent Submissions
@@ -296,69 +317,71 @@ export function AdminDashboardPage() {
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search client or project..."
                 aria-label="Search submissions by client or project"
-                className="h-9 w-full rounded-lg border border-[#E5EAF2] bg-white pl-9 pr-3 text-sm text-[#101828] placeholder:text-[#667085]/70 sm:w-56"
+                className="h-9 w-full rounded-xl border border-[#E5EAF2] bg-white pl-9 pr-3 text-sm text-[#101828] placeholder:text-[#667085]/70 sm:w-56"
               />
             </div>
 
-            <select
-              aria-label="Filter by status"
+            <SelectDropdown
+              size="sm"
+              ariaLabel="Filter by status"
               value={statusFilter}
-              onChange={(e) =>
-                setStatusFilter(e.target.value as TestimonialStatus | 'all')
-              }
-              className="h-9 rounded-lg border border-[#E5EAF2] bg-white px-3 text-sm text-[#101828]"
-            >
-              <option value="all">All statuses</option>
-              <option value="pending">Pending</option>
-              <option value="approved">Approved</option>
-              <option value="rejected">Rejected</option>
-            </select>
+              onChange={(next) => setStatusFilter(next)}
+              options={STATUS_OPTIONS}
+            />
 
-            <select
-              aria-label="Sort submissions"
+            <SelectDropdown
+              size="sm"
+              ariaLabel="Sort submissions"
               value={sortBy}
-              onChange={(e) => setSortBy(e.target.value as AdminSortOrder)}
-              className="h-9 rounded-lg border border-[#E5EAF2] bg-white px-3 text-sm text-[#101828]"
-            >
-              <option value="newest">Newest first</option>
-              <option value="oldest">Oldest first</option>
-            </select>
+              onChange={(next) => setSortBy(next)}
+              options={SORT_OPTIONS}
+            />
           </div>
         </div>
 
         {recentQuery.isLoading ? (
-          <div className="space-y-3 p-5">
-            {Array.from({ length: 4 }).map((_, idx) => (
-              <Skeleton key={idx} className="h-12 w-full" />
-            ))}
-          </div>
+          <TableSkeleton rows={4} />
         ) : recentQuery.isError ? (
-          <div className="p-8 text-center">
-            <p className="text-sm font-medium text-[#DC2626]">
-              Could not load submissions.
-            </p>
-            <Button
-              variant="outline"
-              size="sm"
-              className="mt-3"
-              onClick={() => recentQuery.refetch()}
-            >
-              Retry
-            </Button>
+          <div className="p-6">
+            <ErrorState
+              compact
+              title="Unable to Load Submissions"
+              message="We could not retrieve recent submissions right now. Please try again."
+              onRetry={() => recentQuery.refetch()}
+            />
           </div>
         ) : recentItems.length === 0 ? (
-          <div className="p-10 text-center">
-            <p className="text-sm font-semibold text-[#101828]">
-              No submissions found
-            </p>
-            <p className="mt-1 text-xs text-[#667085]">
-              {search || statusFilter !== 'all'
-                ? 'Try adjusting your search or status filter.'
-                : 'Share your review link with clients to collect your first testimonial.'}
-            </p>
+          <div className="p-6">
+            {search || statusFilter !== 'all' ? (
+              <EmptyState
+                compact
+                icon={<SearchX className="h-5 w-5" />}
+                title="No Results Found"
+                description="Try changing your search or filters."
+                action={
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => {
+                      setSearch('');
+                      setStatusFilter('all');
+                    }}
+                  >
+                    Clear filters
+                  </Button>
+                }
+              />
+            ) : (
+              <EmptyState
+                compact
+                icon={<Inbox className="h-5 w-5" />}
+                title="No Testimonials Found"
+                description="Testimonials will appear here when they are submitted."
+              />
+            )}
           </div>
         ) : (
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto rounded-b-xl">
             <table className="w-full min-w-[680px] text-left text-sm">
               <thead className="border-b border-[#E5EAF2] bg-[#F5F8FF]/60 text-xs font-medium text-[#667085]">
                 <tr>

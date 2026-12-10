@@ -1,12 +1,15 @@
 import { useEffect, useState } from 'react';
 import {
   Check,
+  CheckCircle2,
   ChevronLeft,
   ChevronRight,
   Edit3,
   Eye,
+  Inbox,
   RotateCcw,
   Search,
+  SearchX,
   Trash2,
   X,
 } from 'lucide-react';
@@ -14,7 +17,12 @@ import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { StatusBadge } from '@/components/ui/Badge';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
-import { Skeleton } from '@/components/ui/Skeleton';
+import {
+  SelectDropdown,
+  type DropdownOption,
+} from '@/components/ui/SelectDropdown';
+import { TableSkeleton } from '@/components/ui/Skeleton';
+import { EmptyState, ErrorState } from '@/components/ui/StateDisplay';
 import { StarRatingDisplay } from '@/components/ui/StarRating';
 import { TestimonialDetailModal } from '@/features/testimonials/components/TestimonialDetailModal';
 import { EditTestimonialModal } from '@/features/testimonials/components/EditTestimonialModal';
@@ -47,6 +55,27 @@ const PAGE_TITLES: Record<TestimonialStatus | 'all', string> = {
   approved: 'Approved Testimonials',
   rejected: 'Rejected Testimonials',
 };
+
+const STATUS_OPTIONS: readonly DropdownOption<TestimonialStatus | 'all'>[] = [
+  { value: 'all', label: 'All statuses' },
+  { value: 'pending', label: 'Pending' },
+  { value: 'approved', label: 'Approved' },
+  { value: 'rejected', label: 'Rejected' },
+];
+
+const RATING_OPTIONS: readonly DropdownOption[] = [
+  { value: 'all', label: 'All ratings' },
+  { value: '5', label: '5 stars' },
+  { value: '4', label: '4 stars' },
+  { value: '3', label: '3 stars' },
+  { value: '2', label: '2 stars' },
+  { value: '1', label: '1 star' },
+];
+
+const SORT_OPTIONS: readonly DropdownOption<AdminSortOrder>[] = [
+  { value: 'newest', label: 'Newest first' },
+  { value: 'oldest', label: 'Oldest first' },
+];
 
 export function AdminTestimonialsPage({
   lockedStatus,
@@ -173,7 +202,7 @@ export function AdminTestimonialsPage({
       </div>
 
       {/* Filter Bar */}
-      <Card className="p-4">
+      <Card className="relative z-20 p-4">
         <div className="flex flex-wrap items-center gap-3">
           <div className="relative flex-1 min-w-[220px]">
             <Search
@@ -189,97 +218,109 @@ export function AdminTestimonialsPage({
               }}
               placeholder="Search by client, company, or project..."
               aria-label="Search testimonials"
-              className="h-10 w-full rounded-lg border border-[#E5EAF2] bg-white pl-9 pr-3 text-sm text-[#101828] placeholder:text-[#667085]/70"
+              className="h-10 w-full rounded-xl border border-[#E5EAF2] bg-white pl-9 pr-3 text-sm text-[#101828] placeholder:text-[#667085]/70"
             />
           </div>
 
           {!lockedStatus && (
-            <select
-              aria-label="Filter by status"
+            <SelectDropdown
+              ariaLabel="Filter by status"
               value={statusFilter}
-              onChange={(e) => {
-                setStatusFilter(e.target.value as TestimonialStatus | 'all');
+              onChange={(next) => {
+                setStatusFilter(next);
                 setPage(1);
               }}
-              className="h-10 rounded-lg border border-[#E5EAF2] bg-white px-3 text-sm text-[#101828]"
-            >
-              <option value="all">All statuses</option>
-              <option value="pending">Pending</option>
-              <option value="approved">Approved</option>
-              <option value="rejected">Rejected</option>
-            </select>
+              options={STATUS_OPTIONS}
+            />
           )}
 
-          <select
-            aria-label="Filter by rating"
+          <SelectDropdown
+            ariaLabel="Filter by rating"
             value={ratingFilter === null ? 'all' : String(ratingFilter)}
-            onChange={(e) => {
-              setRatingFilter(
-                e.target.value === 'all' ? null : Number(e.target.value),
-              );
+            onChange={(next) => {
+              setRatingFilter(next === 'all' ? null : Number(next));
               setPage(1);
             }}
-            className="h-10 rounded-lg border border-[#E5EAF2] bg-white px-3 text-sm text-[#101828]"
-          >
-            <option value="all">All ratings</option>
-            <option value="5">5 stars</option>
-            <option value="4">4 stars</option>
-            <option value="3">3 stars</option>
-            <option value="2">2 stars</option>
-            <option value="1">1 star</option>
-          </select>
+            options={RATING_OPTIONS}
+          />
 
-          <select
-            aria-label="Sort by date"
+          <SelectDropdown
+            ariaLabel="Sort by date"
             value={sortBy}
-            onChange={(e) => {
-              setSortBy(e.target.value as AdminSortOrder);
+            onChange={(next) => {
+              setSortBy(next);
               setPage(1);
             }}
-            className="h-10 rounded-lg border border-[#E5EAF2] bg-white px-3 text-sm text-[#101828]"
-          >
-            <option value="newest">Newest first</option>
-            <option value="oldest">Oldest first</option>
-          </select>
+            options={SORT_OPTIONS}
+          />
         </div>
       </Card>
 
       {/* Table */}
-      <Card className="overflow-hidden">
+      <Card>
         {listQuery.isLoading ? (
-          <div className="space-y-3 p-5">
-            {Array.from({ length: 5 }).map((_, idx) => (
-              <Skeleton key={idx} className="h-14 w-full" />
-            ))}
-          </div>
+          <TableSkeleton rows={5} />
         ) : listQuery.isError ? (
-          <div className="p-10 text-center">
-            <p className="text-sm font-medium text-[#DC2626]">
-              Failed to load testimonials.
-            </p>
-            <Button
-              variant="outline"
-              size="sm"
-              className="mt-4"
-              onClick={() => listQuery.refetch()}
-            >
-              Retry
-            </Button>
+          <div className="p-6">
+            <ErrorState
+              title="Unable to Load Testimonials"
+              message="We could not retrieve testimonials right now. Please try again."
+              onRetry={() => listQuery.refetch()}
+            />
           </div>
         ) : items.length === 0 ? (
-          <div className="p-12 text-center">
-            <p className="text-base font-semibold text-[#101828]">
-              No testimonials found
-            </p>
-            <p className="mt-1 text-sm text-[#667085]">
-              {search || ratingFilter !== null || (!lockedStatus && statusFilter !== 'all')
-                ? 'Try clearing your active search or filters.'
-                : `There are currently no ${lockedStatus ?? ''} testimonials.`}
-            </p>
+          <div className="p-6">
+            {search ||
+            ratingFilter !== null ||
+            (!lockedStatus && statusFilter !== 'all') ? (
+              <EmptyState
+                icon={<SearchX className="h-5 w-5" />}
+                title="No Results Found"
+                description="Try changing your search or filters."
+                action={
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => {
+                      setSearch('');
+                      setRatingFilter(null);
+                      if (!lockedStatus) setStatusFilter('all');
+                      setPage(1);
+                    }}
+                  >
+                    Clear filters
+                  </Button>
+                }
+              />
+            ) : lockedStatus === 'pending' ? (
+              <EmptyState
+                icon={<CheckCircle2 className="h-5 w-5" />}
+                title="All Caught Up!"
+                description="There are no pending reviews at the moment."
+              />
+            ) : lockedStatus === 'approved' ? (
+              <EmptyState
+                icon={<Inbox className="h-5 w-5" />}
+                title="No Approved Testimonials"
+                description="Approved testimonials will appear here once published."
+              />
+            ) : lockedStatus === 'rejected' ? (
+              <EmptyState
+                icon={<Inbox className="h-5 w-5" />}
+                title="No Rejected Testimonials"
+                description="Rejected testimonials will appear here."
+              />
+            ) : (
+              <EmptyState
+                icon={<Inbox className="h-5 w-5" />}
+                title="No Testimonials Found"
+                description="Testimonials will appear here when they are submitted."
+              />
+            )}
           </div>
         ) : (
           <>
-            <div className="overflow-x-auto">
+            <div className="overflow-x-auto rounded-t-xl">
               <table className="w-full min-w-[780px] text-left text-sm">
                 <thead className="border-b border-[#E5EAF2] bg-[#F5F8FF]/60 text-xs font-medium text-[#667085]">
                   <tr>

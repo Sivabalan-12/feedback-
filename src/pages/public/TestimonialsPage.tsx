@@ -1,12 +1,37 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ChevronLeft, ChevronRight, Pencil } from 'lucide-react';
+import {
+  ChevronLeft,
+  ChevronRight,
+  MessageSquareQuote,
+  Pencil,
+  SearchX,
+} from 'lucide-react';
 import { Button } from '@/components/ui/Button';
-import { Card } from '@/components/ui/Card';
+import {
+  SelectDropdown,
+  type DropdownOption,
+} from '@/components/ui/SelectDropdown';
 import { TestimonialCardSkeleton } from '@/components/ui/Skeleton';
+import { EmptyState, ErrorState } from '@/components/ui/StateDisplay';
 import { PublicTestimonialCard } from '@/features/testimonials/components/PublicTestimonialCard';
 import { usePublicTestimonialsList } from '@/features/testimonials/hooks/usePublicTestimonials';
 import type { PublicSortOption } from '@/features/testimonials/services/publicTestimonialsService';
+
+const RATING_OPTIONS: readonly DropdownOption[] = [
+  { value: 'all', label: 'All ratings' },
+  { value: '5', label: '5 stars' },
+  { value: '4', label: '4 stars' },
+  { value: '3', label: '3 stars' },
+  { value: '2', label: '2 stars' },
+  { value: '1', label: '1 star' },
+];
+
+const SORT_OPTIONS: readonly DropdownOption<PublicSortOption>[] = [
+  { value: 'newest', label: 'Newest first' },
+  { value: 'oldest', label: 'Oldest first' },
+  { value: 'highest', label: 'Highest rated' },
+];
 
 export function TestimonialsPage() {
   const [page, setPage] = useState(1);
@@ -28,9 +53,9 @@ export function TestimonialsPage() {
     setRatingFilter(nextRating === 'all' ? null : Number(nextRating));
   };
 
-  const handleSortChange = (nextSort: string) => {
+  const handleSortChange = (nextSort: PublicSortOption) => {
     setPage(1);
-    setSortBy(nextSort as PublicSortOption);
+    setSortBy(nextSort);
   };
 
   return (
@@ -48,40 +73,19 @@ export function TestimonialsPage() {
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
-            <div>
-              <label htmlFor="rating-filter" className="sr-only">
-                Filter by rating
-              </label>
-              <select
-                id="rating-filter"
-                value={ratingFilter === null ? 'all' : String(ratingFilter)}
-                onChange={(e) => handleRatingChange(e.target.value)}
-                className="h-10 rounded-lg border border-[#E5EAF2] bg-white px-3 text-sm text-[#101828]"
-              >
-                <option value="all">All ratings</option>
-                <option value="5">5 stars</option>
-                <option value="4">4 stars</option>
-                <option value="3">3 stars</option>
-                <option value="2">2 stars</option>
-                <option value="1">1 star</option>
-              </select>
-            </div>
+            <SelectDropdown
+              ariaLabel="Filter by rating"
+              value={ratingFilter === null ? 'all' : String(ratingFilter)}
+              onChange={handleRatingChange}
+              options={RATING_OPTIONS}
+            />
 
-            <div>
-              <label htmlFor="sort-order" className="sr-only">
-                Sort testimonials
-              </label>
-              <select
-                id="sort-order"
-                value={sortBy}
-                onChange={(e) => handleSortChange(e.target.value)}
-                className="h-10 rounded-lg border border-[#E5EAF2] bg-white px-3 text-sm text-[#101828]"
-              >
-                <option value="newest">Newest first</option>
-                <option value="oldest">Oldest first</option>
-                <option value="highest">Highest rated</option>
-              </select>
-            </div>
+            <SelectDropdown
+              ariaLabel="Sort testimonials"
+              value={sortBy}
+              onChange={handleSortChange}
+              options={SORT_OPTIONS}
+            />
 
             <Link to="/review">
               <Button size="md">
@@ -101,49 +105,53 @@ export function TestimonialsPage() {
               ))}
             </div>
           ) : query.isError ? (
-            <Card className="p-10 text-center">
-              <p className="text-sm font-medium text-[#DC2626]">
-                Failed to load testimonials. Please try again.
-              </p>
-              <Button
-                variant="outline"
-                size="sm"
-                className="mt-4"
-                onClick={() => query.refetch()}
-              >
-                Retry
-              </Button>
-            </Card>
+            <ErrorState
+              title="Unable to Load Testimonials"
+              message="We could not retrieve client reviews right now. Please check your connection and try again."
+              onRetry={() => query.refetch()}
+            />
           ) : items.length === 0 ? (
-            <Card className="bg-[#F5F8FF]/50 p-12 text-center">
-              <p className="text-base font-semibold text-[#101828]">
-                {ratingFilter !== null
-                  ? 'No testimonials match this filter'
-                  : 'No published testimonials yet'}
-              </p>
-              <p className="mt-1.5 text-sm text-[#667085]">
-                {ratingFilter !== null
-                  ? 'Try clearing the rating filter to view all approved testimonials.'
-                  : 'Approved client feedback will appear here once published.'}
-              </p>
-              <div className="mt-5 flex justify-center gap-3">
-                {ratingFilter !== null && (
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => {
-                      setRatingFilter(null);
-                      setPage(1);
-                    }}
-                  >
-                    Show all ratings
-                  </Button>
-                )}
-                <Link to="/review">
-                  <Button size="sm">Leave a Review</Button>
-                </Link>
-              </div>
-            </Card>
+            ratingFilter !== null ? (
+              <EmptyState
+                icon={<SearchX className="h-5 w-5" />}
+                title="No Results Found"
+                description="Try changing your search or filters."
+                action={
+                  <>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => {
+                        setRatingFilter(null);
+                        setPage(1);
+                      }}
+                    >
+                      Show all ratings
+                    </Button>
+                    <Link to="/review">
+                      <Button size="sm">
+                        <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+                        Share a Review
+                      </Button>
+                    </Link>
+                  </>
+                }
+              />
+            ) : (
+              <EmptyState
+                icon={<MessageSquareQuote className="h-5 w-5" />}
+                title="No Reviews Yet"
+                description="Be the first to share your experience."
+                action={
+                  <Link to="/review">
+                    <Button size="sm">
+                      <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+                      Share a Review
+                    </Button>
+                  </Link>
+                }
+              />
+            )
           ) : (
             <>
               <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
