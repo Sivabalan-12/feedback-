@@ -55,7 +55,11 @@ describe('Public UI redesign', () => {
     expect(
       screen.getByRole('heading', { name: /client testimonials/i }),
     ).toBeInTheDocument();
-    expect(screen.getAllByText('Capzlock').length).toBeGreaterThanOrEqual(2);
+    const logos = screen.getAllByRole('img', { name: 'Capzlock' });
+    expect(logos.length).toBeGreaterThanOrEqual(2);
+    for (const logo of logos) {
+      expect(logo).toHaveAttribute('src', '/assets/capzlock-logo.png');
+    }
     expect(screen.queryByText(/vouchstudio/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/crimpston/i)).not.toBeInTheDocument();
     expect(
