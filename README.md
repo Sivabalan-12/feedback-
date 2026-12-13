@@ -1,4 +1,4 @@
-# VouchStudio — Client Testimonial Management Platform
+# Capzlock — Client Testimonial Management Platform
 
 A production-ready client testimonial collection, moderation, and publishing platform built for a freelance web development business using **React**, **TypeScript**, **Vite**, **Tailwind CSS**, **Supabase** (PostgreSQL, Auth, RLS, Edge Functions), and **Vercel**.
 
@@ -106,7 +106,7 @@ Fill in the public client variables:
 ```env
 VITE_SUPABASE_URL=https://your-project-ref.supabase.co
 VITE_SUPABASE_PUBLISHABLE_KEY=your-supabase-anon-or-publishable-key
-VITE_BRAND_NAME=VouchStudio
+VITE_BRAND_NAME=Capzlock
 ```
 
 > **Security note:** Never place your `SUPABASE_SERVICE_ROLE_KEY` in `.env` or any `VITE_*` variable.

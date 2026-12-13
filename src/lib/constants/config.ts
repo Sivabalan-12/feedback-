@@ -1,5 +1,5 @@
 export const APP_CONFIG = {
-  brandName: import.meta.env.VITE_BRAND_NAME?.trim() || 'VouchStudio',
+  brandName: import.meta.env.VITE_BRAND_NAME?.trim() || 'Capzlock',
   messageMinLength: 10,
   messageMaxLength: 500,
   nameMaxLength: 100,

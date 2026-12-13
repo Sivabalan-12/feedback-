@@ -55,6 +55,9 @@ describe('Public UI redesign', () => {
     expect(
       screen.getByRole('heading', { name: /client testimonials/i }),
     ).toBeInTheDocument();
+    expect(screen.getAllByText('Capzlock').length).toBeGreaterThanOrEqual(2);
+    expect(screen.queryByText(/vouchstudio/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/crimpston/i)).not.toBeInTheDocument();
     expect(
       screen.getByText(/see what my clients say about working with me\./i),
     ).toBeInTheDocument();
