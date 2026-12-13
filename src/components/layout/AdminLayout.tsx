@@ -93,8 +93,8 @@ export function AdminLayout() {
             className={({ isActive }) =>
               `flex items-center justify-between rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
                 isActive
-                  ? 'bg-[#EFF6FF] text-[#2563EB]'
-                  : 'text-[#667085] hover:bg-[#F5F8FF] hover:text-[#101828]'
+                  ? 'bg-white/10 text-white'
+                  : 'text-[#A1A1AA] hover:bg-white/5 hover:text-white'
               }`
             }
           >
@@ -114,12 +114,12 @@ export function AdminLayout() {
   );
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#F5F8FF]/50 text-[#101828]">
+    <div className="flex min-h-screen flex-col bg-[#F8FAFC] text-[#101828]">
       <SetupNotice />
       <div className="flex flex-1">
         {/* Desktop Sidebar */}
-        <aside className="hidden w-64 shrink-0 flex-col border-r border-[#E5EAF2] bg-white lg:flex">
-          <div className="flex h-16 items-center border-b border-[#E5EAF2] px-5">
+        <aside className="hidden w-64 shrink-0 flex-col border-r border-white/10 bg-[#000000] text-white lg:flex">
+          <div className="flex h-16 items-center border-b border-white/10 px-5">
             <Link to="/admin">
               <BrandLogo size="sm" />
             </Link>
@@ -127,17 +127,17 @@ export function AdminLayout() {
 
           {renderNavLinks()}
 
-          <div className="border-t border-[#E5EAF2] p-4 space-y-3">
+          <div className="border-t border-white/10 p-4 space-y-3">
             <div className="px-1">
-              <p className="truncate text-sm font-medium text-[#101828]">
+              <p className="truncate text-sm font-medium text-white">
                 {profile?.full_name ?? 'Administrator'}
               </p>
-              <p className="truncate text-xs text-[#667085]">{user?.email}</p>
+              <p className="truncate text-xs text-[#A1A1AA]">{user?.email}</p>
             </div>
             <button
               type="button"
               onClick={handleLogout}
-              className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium text-[#667085] transition-colors hover:bg-[#FEF2F2] hover:text-[#DC2626] cursor-pointer"
+              className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium text-[#A1A1AA] transition-colors hover:bg-white/5 hover:text-[#F87171] cursor-pointer"
             >
               <LogOut className="h-4 w-4" aria-hidden="true" />
               Logout
@@ -149,33 +149,33 @@ export function AdminLayout() {
         {sidebarOpen && (
           <div className="fixed inset-0 z-50 flex lg:hidden">
             <div
-              className="fixed inset-0 bg-[#101828]/40"
+              className="fixed inset-0 bg-black/60"
               onClick={() => setSidebarOpen(false)}
             />
-            <aside className="relative z-10 flex w-72 max-w-[85vw] flex-col bg-white shadow-xl">
-              <div className="flex h-16 items-center justify-between border-b border-[#E5EAF2] px-5">
+            <aside className="relative z-10 flex w-72 max-w-[85vw] flex-col border-r border-white/10 bg-[#000000] text-white shadow-xl">
+              <div className="flex h-16 items-center justify-between border-b border-white/10 px-5">
                 <BrandLogo size="sm" />
                 <button
                   type="button"
                   onClick={() => setSidebarOpen(false)}
                   aria-label="Close sidebar"
-                  className="rounded-lg p-1.5 text-[#667085] hover:bg-[#F5F8FF]"
+                  className="rounded-lg p-1.5 text-[#A1A1AA] hover:bg-white/10 hover:text-white"
                 >
                   <X className="h-5 w-5" aria-hidden="true" />
                 </button>
               </div>
               {renderNavLinks(() => setSidebarOpen(false))}
-              <div className="border-t border-[#E5EAF2] p-4 space-y-3">
+              <div className="border-t border-white/10 p-4 space-y-3">
                 <div className="px-1">
-                  <p className="truncate text-sm font-medium text-[#101828]">
+                  <p className="truncate text-sm font-medium text-white">
                     {profile?.full_name ?? 'Administrator'}
                   </p>
-                  <p className="truncate text-xs text-[#667085]">{user?.email}</p>
+                  <p className="truncate text-xs text-[#A1A1AA]">{user?.email}</p>
                 </div>
                 <button
                   type="button"
                   onClick={handleLogout}
-                  className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium text-[#667085] hover:bg-[#FEF2F2] hover:text-[#DC2626] cursor-pointer"
+                  className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium text-[#A1A1AA] hover:bg-white/5 hover:text-[#F87171] cursor-pointer"
                 >
                   <LogOut className="h-4 w-4" aria-hidden="true" />
                   Logout
@@ -187,7 +187,7 @@ export function AdminLayout() {
 
         {/* Main Content Area */}
         <div className="flex min-w-0 flex-1 flex-col">
-          <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-[#E5EAF2] bg-white px-4 sm:px-6 lg:px-8">
+          <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-[#E5E7EB] bg-white px-4 sm:px-6 lg:px-8">
             <div className="flex items-center gap-3">
               <button
                 type="button"
@@ -206,14 +206,14 @@ export function AdminLayout() {
               <button
                 type="button"
                 onClick={handleCopyReviewLink}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-[#E5EAF2] bg-[#F5F8FF] px-3 py-1.5 text-xs font-medium text-[#2563EB] transition-colors hover:bg-[#EFF6FF] cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-[#DBEAFE] bg-[#EFF6FF] px-3 py-1.5 text-xs font-medium text-[#3B82F6] transition-colors hover:bg-[#DBEAFE]/60 cursor-pointer"
               >
                 <Copy className="h-3.5 w-3.5" aria-hidden="true" />
                 Copy Review Link
               </button>
               <Link
                 to="/"
-                className="inline-flex items-center gap-1.5 rounded-lg border border-[#E5EAF2] bg-white px-3 py-1.5 text-xs font-medium text-[#667085] transition-colors hover:bg-[#F5F8FF] hover:text-[#101828]"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-[#E5E7EB] bg-white px-3 py-1.5 text-xs font-medium text-[#667085] transition-colors hover:bg-[#F8FAFC] hover:text-[#101828]"
               >
                 Public Site
                 <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />

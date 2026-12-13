@@ -53,13 +53,13 @@ export function ReviewPage() {
   };
 
   return (
-    <section className="bg-[#F5F8FF]/50 py-12 sm:py-16">
+    <section className="py-12 sm:py-16">
       <div className="mx-auto max-w-2xl px-4 sm:px-6">
         <div className="mb-8 text-center">
-          <h1 className="text-3xl font-bold tracking-tight text-[#101828] sm:text-4xl">
+          <h1 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">
             Share Your Experience
           </h1>
-          <p className="mt-3 text-sm text-[#667085] sm:text-base">
+          <p className="mt-3 text-sm text-[#9CA3AF] sm:text-base">
             Your feedback helps me improve and helps others make informed
             decisions.
           </p>
@@ -136,14 +136,14 @@ export function ReviewPage() {
               {...register('message')}
             />
 
-            <div className="space-y-1.5 rounded-lg border border-[#E5EAF2] bg-[#F5F8FF]/60 p-4">
+            <div className="space-y-1.5 rounded-xl border border-[#E5E7EB] bg-[#F8FAFC] p-4">
               <label className="flex cursor-pointer items-start gap-3">
                 <input
                   type="checkbox"
-                  className="mt-0.5 h-4 w-4 rounded border-[#E5EAF2] accent-[#0866F5]"
+                  className="mt-0.5 h-4 w-4 rounded border-[#E5E7EB] accent-[#3B82F6]"
                   {...register('publication_consent')}
                 />
-                <span className="text-xs leading-relaxed text-[#101828]">
+                <span className="text-xs leading-relaxed text-[#111827]">
                   I give permission for my name, company (if provided), project
                   name, rating, and testimonial to be published publicly after
                   review.{' '}
@@ -184,12 +184,13 @@ export function ReviewPage() {
 
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between pt-2">
               <p className="inline-flex items-center gap-1.5 text-xs text-[#667085]">
-                <ShieldCheck className="h-4 w-4 text-[#2563EB]" aria-hidden="true" />
+                <ShieldCheck className="h-4 w-4 text-[#3B82F6]" aria-hidden="true" />
                 Reviewed before publishing. No account needed.
               </p>
 
               <Button
                 type="submit"
+                variant="dark"
                 size="lg"
                 isLoading={submitMutation.isPending}
                 className="w-full sm:w-auto"

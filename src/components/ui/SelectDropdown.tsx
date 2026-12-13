@@ -146,16 +146,16 @@ export function SelectDropdown<T extends string = string>({
         aria-controls={listboxId}
         onClick={toggleOpen}
         onKeyDown={handleKeyDown}
-        className={`flex w-full min-w-[148px] items-center justify-between gap-2.5 rounded-xl border bg-white font-medium text-[#101828] shadow-2xs transition-all duration-150 cursor-pointer focus:outline-none focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 ${heightClass} ${
+        className={`flex w-full min-w-[148px] items-center justify-between gap-2.5 rounded-xl border bg-white font-medium text-[#111827] shadow-2xs transition-all duration-150 cursor-pointer focus:outline-none focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 ${heightClass} ${
           isOpen
-            ? 'border-[#0866F5]'
-            : 'border-[#E5EAF2] hover:border-[#CBD5E1] hover:bg-[#F8FAFC] focus-visible:border-[#0866F5]'
+            ? 'border-[#3B82F6]'
+            : 'border-[#E5E7EB] hover:border-[#D1D5DB] hover:bg-[#F8FAFC] focus-visible:border-[#3B82F6]'
         }`}
       >
         <span className="truncate">{selectedOption?.label}</span>
         <ChevronDown
           className={`h-4 w-4 shrink-0 text-[#667085] transition-transform duration-150 ${
-            isOpen ? 'rotate-180 text-[#0866F5]' : ''
+            isOpen ? 'rotate-180 text-[#3B82F6]' : ''
           }`}
           aria-hidden="true"
         />
@@ -166,7 +166,7 @@ export function SelectDropdown<T extends string = string>({
         role="listbox"
         aria-label={ariaLabel}
         aria-hidden={!isOpen}
-        className={`absolute left-0 z-50 mt-1.5 min-w-full w-max max-w-[260px] origin-top-left space-y-0.5 rounded-xl border border-[#E5EAF2] bg-white p-1.5 shadow-lg transition-all duration-150 ease-out ${
+        className={`absolute left-0 z-50 mt-1.5 min-w-full w-max max-w-[260px] origin-top-left space-y-0.5 rounded-xl border border-[#E5E7EB] bg-white p-1.5 shadow-lg transition-all duration-150 ease-out ${
           isOpen
             ? 'pointer-events-auto scale-100 opacity-100'
             : 'pointer-events-none scale-95 opacity-0'
@@ -186,16 +186,16 @@ export function SelectDropdown<T extends string = string>({
               onClick={() => selectIndex(index)}
               className={`flex w-full items-center justify-between gap-3 rounded-lg px-3 py-2 text-left text-sm transition-colors cursor-pointer focus:outline-none focus-visible:outline-none ${
                 isSelected
-                  ? 'bg-[#EFF6FF] font-medium text-[#0866F5]'
+                  ? 'bg-[#EFF6FF] font-medium text-[#3B82F6]'
                   : isHighlighted
-                    ? 'bg-[#F5F8FF] text-[#101828]'
-                    : 'text-[#101828] hover:bg-[#F5F8FF]'
+                    ? 'bg-[#F8FAFC] text-[#111827]'
+                    : 'text-[#111827] hover:bg-[#F8FAFC]'
               }`}
             >
               <span className="truncate">{option.label}</span>
               {isSelected && (
                 <Check
-                  className="h-4 w-4 shrink-0 text-[#0866F5]"
+                  className="h-4 w-4 shrink-0 text-[#3B82F6]"
                   aria-hidden="true"
                 />
               )}

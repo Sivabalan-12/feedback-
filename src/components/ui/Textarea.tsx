@@ -75,8 +75,8 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
           className={`w-full rounded-lg border bg-white px-3.5 py-2.5 text-sm text-[#101828] placeholder:text-[#667085]/70 transition-colors duration-150 focus:outline-none ${
             error
               ? 'border-[#DC2626] focus:border-[#DC2626]'
-              : 'border-[#E5EAF2] focus:border-[#0866F5]'
-          } disabled:bg-[#F5F8FF] disabled:text-[#667085] ${className}`}
+              : 'border-[#E5E7EB] focus:border-[#3B82F6]'
+          } disabled:bg-[#F8FAFC] disabled:text-[#667085] ${className}`}
           {...props}
         />
         {error ? (

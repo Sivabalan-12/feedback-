@@ -62,16 +62,16 @@ export function AdminLoginPage() {
   const displayedError = submitError || authError;
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#F5F8FF]/60">
+    <div className="flex min-h-screen flex-col bg-[#000000]">
       <SetupNotice />
       <div className="flex flex-1 items-center justify-center px-4 py-12">
         <div className="w-full max-w-md space-y-6">
           <div className="flex flex-col items-center text-center">
             <BrandLogo />
-            <h1 className="mt-6 text-2xl font-bold tracking-tight text-[#101828]">
+            <h1 className="mt-6 text-2xl font-bold tracking-tight text-white">
               Admin Sign In
             </h1>
-            <p className="mt-1.5 text-sm text-[#667085]">
+            <p className="mt-1.5 text-sm text-[#A1A1AA]">
               Sign in with your provisioned administrator account.
             </p>
           </div>
@@ -116,7 +116,7 @@ export function AdminLoginPage() {
                     className={`w-full rounded-lg border bg-white py-2.5 pl-3.5 pr-10 text-sm text-[#101828] placeholder:text-[#667085]/70 transition-colors duration-150 focus:outline-none ${
                       errors.password?.message
                         ? 'border-[#DC2626] focus:border-[#DC2626]'
-                        : 'border-[#E5EAF2] focus:border-[#0866F5]'
+                        : 'border-[#E5E7EB] focus:border-[#3B82F6]'
                     }`}
                     {...register('password')}
                   />
@@ -163,6 +163,7 @@ export function AdminLoginPage() {
 
               <Button
                 type="submit"
+                variant="dark"
                 size="lg"
                 isLoading={isSubmitting}
                 className="w-full"
@@ -176,7 +177,7 @@ export function AdminLoginPage() {
           <div className="text-center">
             <Link
               to="/"
-              className="inline-flex items-center gap-1.5 text-xs font-medium text-[#667085] hover:text-[#101828]"
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-[#A1A1AA] hover:text-white"
             >
               <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
               Back to public website

@@ -7,8 +7,8 @@ const badgeStyles: Record<BadgeVariant, string> = {
   pending: 'bg-[#FEF3C7] text-[#B45309] border-[#FDE68A]',
   approved: 'bg-[#DCFCE7] text-[#15803D] border-[#BBF7D0]',
   rejected: 'bg-[#FEE2E2] text-[#B91C1C] border-[#FECACA]',
-  neutral: 'bg-[#F5F8FF] text-[#667085] border-[#E5EAF2]',
-  blue: 'bg-[#EFF6FF] text-[#2563EB] border-[#BFDBFE]',
+  neutral: 'bg-[#F8FAFC] text-[#667085] border-[#E5E7EB]',
+  blue: 'bg-[#F2F6FF] text-[#1677E8] border-[#DBEAFE]',
 };
 
 interface BadgeProps {

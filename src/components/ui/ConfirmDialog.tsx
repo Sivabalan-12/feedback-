@@ -9,7 +9,7 @@ interface ConfirmDialogProps {
   description: string;
   confirmLabel?: string;
   cancelLabel?: string;
-  variant?: 'primary' | 'danger' | 'success';
+  variant?: 'dark' | 'primary' | 'danger' | 'success';
   isLoading?: boolean;
 }
 
@@ -21,7 +21,7 @@ export function ConfirmDialog({
   description,
   confirmLabel = 'Confirm',
   cancelLabel = 'Cancel',
-  variant = 'primary',
+  variant = 'dark',
   isLoading = false,
 }: ConfirmDialogProps) {
   return (

@@ -1,7 +1,15 @@
 import { forwardRef, type ButtonHTMLAttributes } from 'react';
 import { Loader2 } from 'lucide-react';
 
-type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'ghost' | 'danger' | 'success';
+type ButtonVariant =
+  | 'primary'
+  | 'dark'
+  | 'dark-outline'
+  | 'secondary'
+  | 'outline'
+  | 'ghost'
+  | 'danger'
+  | 'success';
 type ButtonSize = 'sm' | 'md' | 'lg';
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
@@ -12,13 +20,17 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 const variantClasses: Record<ButtonVariant, string> = {
   primary:
-    'bg-[#0866F5] text-white hover:bg-[#0757D6] border border-transparent shadow-xs disabled:bg-[#0866F5]/50',
+    'bg-white text-[#050505] hover:bg-[#E4E4E7] border border-transparent shadow-xs disabled:bg-white/60',
+  dark:
+    'bg-[#050505] text-white hover:bg-[#18181B] border border-transparent shadow-xs disabled:bg-[#050505]/50',
+  'dark-outline':
+    'bg-[#050505]/70 text-white hover:bg-white/10 border border-white/20 hover:border-white/35 disabled:opacity-50',
   secondary:
-    'bg-[#F5F8FF] text-[#0866F5] hover:bg-[#E8F0FE] border border-[#E5EAF2] disabled:opacity-50',
+    'bg-[#EFF6FF] text-[#3B82F6] hover:bg-[#DBEAFE] border border-[#E5E7EB] disabled:opacity-50',
   outline:
-    'bg-white text-[#101828] hover:bg-[#F5F8FF] border border-[#E5EAF2] shadow-2xs disabled:opacity-50',
+    'bg-white text-[#111827] hover:bg-[#F8FAFC] border border-[#E5E7EB] shadow-2xs disabled:opacity-50',
   ghost:
-    'bg-transparent text-[#667085] hover:text-[#101828] hover:bg-[#F5F8FF] border border-transparent disabled:opacity-50',
+    'bg-transparent text-[#667085] hover:text-[#111827] hover:bg-[#F8FAFC] border border-transparent disabled:opacity-50',
   danger:
     'bg-[#DC2626] text-white hover:bg-[#B91C1C] border border-transparent shadow-xs disabled:bg-[#DC2626]/50',
   success:
@@ -26,7 +38,7 @@ const variantClasses: Record<ButtonVariant, string> = {
 };
 
 const sizeClasses: Record<ButtonSize, string> = {
-  sm: 'h-8 px-3 text-xs gap-1.5 rounded-lg',
+  sm: 'h-8 px-3.5 text-xs gap-1.5 rounded-lg',
   md: 'h-10 px-4 text-sm gap-2 rounded-lg',
   lg: 'h-11 px-5 text-sm gap-2 rounded-lg',
 };

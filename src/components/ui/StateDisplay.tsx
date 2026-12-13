@@ -18,14 +18,14 @@ export function LoadingState({
       role="status"
       aria-live="polite"
       className={`flex flex-col items-center justify-center gap-3 px-4 text-center ${
-        fullScreen ? 'min-h-screen bg-[#F5F8FF]' : 'py-12'
+        fullScreen ? 'min-h-screen bg-[#000000] text-white' : 'py-12'
       } ${className}`}
     >
       <Loader2
-        className="h-7 w-7 animate-spin text-[#0866F5]"
+        className="h-7 w-7 animate-spin text-[#3B82F6]"
         aria-hidden="true"
       />
-      <p className="text-sm font-medium text-[#667085]">{message}</p>
+      <p className="text-sm font-medium text-[#A1A1AA]">{message}</p>
     </div>
   );
 }
@@ -50,7 +50,7 @@ export function ErrorState({
   return (
     <div
       role="alert"
-      className={`flex flex-col items-center justify-center rounded-xl border border-[#FECACA] bg-[#FEF2F2]/70 text-center ${
+      className={`flex flex-col items-center justify-center rounded-xl border border-[#FECACA] bg-[#FEF2F2] text-center ${
         compact ? 'p-5' : 'p-8 sm:p-10'
       } ${className}`}
     >
@@ -100,17 +100,17 @@ export function EmptyState({
 }: EmptyStateProps) {
   return (
     <div
-      className={`flex flex-col items-center justify-center rounded-xl border border-[#E5EAF2] bg-white text-center ${
-        compact ? 'p-6' : 'p-10 sm:p-12'
+      className={`flex flex-col items-center justify-center rounded-2xl border border-[#E5E7EB] bg-white text-[#111827] text-center ${
+        compact ? 'p-6' : 'p-10 sm:p-14'
       } ${className}`}
     >
       <div
         aria-hidden="true"
-        className="flex h-12 w-12 items-center justify-center rounded-full border border-[#DBEAFE] bg-[#EFF6FF] text-[#0866F5]"
+        className="flex h-12 w-12 items-center justify-center rounded-full border border-[#DBEAFE] bg-[#EFF6FF] text-[#3B82F6]"
       >
         {icon ?? <Inbox className="h-5 w-5" />}
       </div>
-      <h3 className="mt-4 text-base font-semibold text-[#101828]">{title}</h3>
+      <h3 className="mt-4 text-base font-semibold text-[#111827]">{title}</h3>
       <p className="mt-1.5 max-w-md text-sm text-[#667085]">{description}</p>
       {action && <div className="mt-5 flex flex-wrap justify-center gap-3">{action}</div>}
     </div>

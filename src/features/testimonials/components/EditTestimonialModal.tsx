@@ -130,7 +130,7 @@ export function EditTestimonialModal({
           >
             Cancel
           </Button>
-          <Button type="submit" isLoading={isSaving}>
+          <Button type="submit" variant="dark" isLoading={isSaving}>
             Save Changes
           </Button>
         </div>

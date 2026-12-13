@@ -28,8 +28,8 @@ export function StarRatingDisplay({
               key={value}
               className={`${iconSize} ${
                 filled
-                  ? 'fill-[#F59E0B] text-[#F59E0B]'
-                  : 'fill-transparent text-[#CBD5E1]'
+                  ? 'fill-[#F5A623] text-[#F5A623]'
+                  : 'fill-transparent text-[#D1D5DB]'
               }`}
             />
           );
@@ -101,7 +101,7 @@ export function StarRatingInput({
           )}
         </span>
         {activeValue >= 1 && (
-          <span className="text-xs font-medium text-[#2563EB]">
+          <span className="text-xs font-medium text-[#3B82F6]">
             {RATING_LABELS[activeValue]}
           </span>
         )}
@@ -110,7 +110,7 @@ export function StarRatingInput({
         role="radiogroup"
         aria-label={label}
         aria-required={required}
-        className="inline-flex items-center gap-1.5 rounded-lg border border-[#E5EAF2] bg-[#F5F8FF]/60 p-2"
+        className="inline-flex items-center gap-1.5 rounded-xl border border-[#E5E7EB] bg-[#F8FAFC] p-2"
         onMouseLeave={() => setHovered(null)}
       >
         {[1, 2, 3, 4, 5].map((star) => {
@@ -134,8 +134,8 @@ export function StarRatingInput({
               <Star
                 className={`h-7 w-7 transition-colors ${
                   isFilled
-                    ? 'fill-[#F59E0B] text-[#F59E0B]'
-                    : 'fill-transparent text-[#CBD5E1] hover:text-[#F59E0B]/70'
+                    ? 'fill-[#F5A623] text-[#F5A623]'
+                    : 'fill-transparent text-[#D1D5DB] hover:text-[#F5A623]/70'
                 }`}
                 aria-hidden="true"
               />

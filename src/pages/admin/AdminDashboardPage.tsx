@@ -187,13 +187,13 @@ export function AdminDashboardPage() {
       label: 'Total Testimonials',
       value: stats?.total_count ?? 0,
       icon: MessageSquareText,
-      iconColor: 'text-[#2563EB]',
+      iconColor: 'text-[#3B82F6]',
     },
     {
       label: 'Pending Review',
       value: stats?.pending_count ?? 0,
       icon: Clock,
-      iconColor: 'text-[#F59E0B]',
+      iconColor: 'text-[#F5A623]',
     },
     {
       label: 'Approved',
@@ -214,7 +214,7 @@ export function AdminDashboardPage() {
           ? `${stats.average_rating.toFixed(1)} / 5`
           : '—',
       icon: Star,
-      iconColor: 'text-[#F59E0B]',
+      iconColor: 'text-[#F5A623]',
     },
   ];
 
@@ -240,16 +240,16 @@ export function AdminDashboardPage() {
       </div>
 
       {/* Reusable Public Link Banner */}
-      <Card className="flex flex-col gap-4 border-[#BFDBFE] bg-[#F5F8FF] p-5 sm:flex-row sm:items-center sm:justify-between">
+      <Card className="flex flex-col gap-4 border-[#DBEAFE] bg-[#EFF6FF] p-5 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0">
-          <p className="text-xs font-semibold uppercase tracking-wider text-[#2563EB]">
+          <p className="text-xs font-semibold uppercase tracking-wider text-[#3B82F6]">
             Reusable Client Review Link
           </p>
-          <p className="mt-1 truncate font-mono text-sm text-[#101828]">
+          <p className="mt-1 truncate font-mono text-sm text-[#111827]">
             {reviewLink}
           </p>
         </div>
-        <Button size="sm" onClick={handleCopyReviewLink} className="shrink-0">
+        <Button variant="dark" size="sm" onClick={handleCopyReviewLink} className="shrink-0">
           <Copy className="h-4 w-4" aria-hidden="true" />
           Copy Link
         </Button>
@@ -317,7 +317,7 @@ export function AdminDashboardPage() {
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search client or project..."
                 aria-label="Search submissions by client or project"
-                className="h-9 w-full rounded-xl border border-[#E5EAF2] bg-white pl-9 pr-3 text-sm text-[#101828] placeholder:text-[#667085]/70 transition-colors focus:border-[#0866F5] focus:outline-none sm:w-56"
+                className="h-9 w-full rounded-xl border border-[#E5E7EB] bg-white pl-9 pr-3 text-sm text-[#101828] placeholder:text-[#667085]/70 transition-colors focus:border-[#1677E8] focus:outline-none sm:w-56"
               />
             </div>
 
@@ -383,7 +383,7 @@ export function AdminDashboardPage() {
         ) : (
           <div className="overflow-x-auto rounded-b-xl">
             <table className="w-full min-w-[680px] text-left text-sm">
-              <thead className="border-b border-[#E5EAF2] bg-[#F5F8FF]/60 text-xs font-medium text-[#667085]">
+              <thead className="border-b border-[#E5E7EB] bg-[#F8FAFC] text-xs font-medium text-[#667085]">
                 <tr>
                   <th className="px-5 py-3">Client</th>
                   <th className="px-5 py-3">Project</th>

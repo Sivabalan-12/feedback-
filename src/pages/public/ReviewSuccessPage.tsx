@@ -5,7 +5,7 @@ import { Card } from '@/components/ui/Card';
 
 export function ReviewSuccessPage() {
   return (
-    <section className="bg-[#F5F8FF]/50 py-16 sm:py-24">
+    <section className="py-16 sm:py-24">
       <div className="mx-auto max-w-lg px-4 sm:px-6">
         <Card className="p-8 text-center sm:p-10">
           <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#DCFCE7] text-[#16A34A]">
@@ -23,7 +23,7 @@ export function ReviewSuccessPage() {
 
           <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:justify-center">
             <Link to="/">
-              <Button size="lg" className="w-full sm:w-auto">
+              <Button variant="dark" size="lg" className="w-full sm:w-auto">
                 <ArrowLeft className="h-4 w-4" aria-hidden="true" />
                 Return to Homepage
               </Button>

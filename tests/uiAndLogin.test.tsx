@@ -53,7 +53,10 @@ describe('Public UI redesign', () => {
     );
 
     expect(
-      screen.getByRole('heading', { name: /client testimonials/i }),
+      screen.getByText('Client Testimonials'),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { name: /what clients say about working with us/i }),
     ).toBeInTheDocument();
     const logos = screen.getAllByRole('img', { name: 'Capzlock' });
     expect(logos.length).toBeGreaterThanOrEqual(2);
@@ -63,7 +66,7 @@ describe('Public UI redesign', () => {
     expect(screen.queryByText(/vouchstudio/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/crimpston/i)).not.toBeInTheDocument();
     expect(
-      screen.getByText(/see what my clients say about working with me\./i),
+      screen.getByText(/real feedback from business owners, founders, and teams we've worked with\./i),
     ).toBeInTheDocument();
     expect(
       screen.getByRole('button', { name: /share your experience/i }),
@@ -71,6 +74,7 @@ describe('Public UI redesign', () => {
     expect(
       screen.getAllByRole('button', { name: /share a review/i }).length,
     ).toBeGreaterThanOrEqual(1);
+    expect(screen.getByText(/worked with us\?/i)).toBeInTheDocument();
 
     expect(await screen.findByText('Elena Rostova')).toBeInTheDocument();
     expect(screen.getByText('ER')).toBeInTheDocument();

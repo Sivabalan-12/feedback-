@@ -132,6 +132,11 @@ describe('Single-border focus styling', () => {
     );
     expect(css).not.toContain('*:focus-visible');
     expect(css).toContain('outline: none');
+    expect(css).toContain('#000000');
+    expect(css).not.toContain('capzlock-grid-bg');
+    expect(css).not.toContain('linear-gradient');
+    expect(css).not.toContain('radial-gradient');
+    expect(css).not.toContain('100px 100px');
   });
 });
 
@@ -188,5 +193,10 @@ describe('Single-border focus styling', () => {
     );
     expect(css).not.toContain('*:focus-visible');
     expect(css).toContain('outline: none');
+    expect(css).toContain('#000000');
+    expect(css).not.toContain('capzlock-grid-bg');
+    expect(css).not.toContain('linear-gradient');
+    expect(css).not.toContain('radial-gradient');
+    expect(css).not.toContain('100px 100px');
   });
 });

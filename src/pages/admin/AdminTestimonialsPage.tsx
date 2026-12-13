@@ -218,7 +218,7 @@ export function AdminTestimonialsPage({
               }}
               placeholder="Search by client, company, or project..."
               aria-label="Search testimonials"
-              className="h-10 w-full rounded-xl border border-[#E5EAF2] bg-white pl-9 pr-3 text-sm text-[#101828] placeholder:text-[#667085]/70 transition-colors focus:border-[#0866F5] focus:outline-none"
+              className="h-10 w-full rounded-xl border border-[#E5E7EB] bg-white pl-9 pr-3 text-sm text-[#101828] placeholder:text-[#667085]/70 transition-colors focus:border-[#1677E8] focus:outline-none"
             />
           </div>
 
@@ -322,7 +322,7 @@ export function AdminTestimonialsPage({
           <>
             <div className="overflow-x-auto rounded-t-xl">
               <table className="w-full min-w-[780px] text-left text-sm">
-                <thead className="border-b border-[#E5EAF2] bg-[#F5F8FF]/60 text-xs font-medium text-[#667085]">
+                <thead className="border-b border-[#E5E7EB] bg-[#F8FAFC] text-xs font-medium text-[#667085]">
                   <tr>
                     <th className="px-5 py-3">Client</th>
                     <th className="px-5 py-3">Project</th>

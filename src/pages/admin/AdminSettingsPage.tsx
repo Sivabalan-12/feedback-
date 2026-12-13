@@ -132,9 +132,9 @@ export function AdminSettingsPage() {
             readOnly
             value={reviewLink}
             aria-label="Reusable public review URL"
-            className="h-10 flex-1 rounded-lg border border-[#E5EAF2] bg-[#F5F8FF] px-3.5 font-mono text-sm text-[#101828] transition-colors focus:border-[#0866F5] focus:outline-none"
+            className="h-10 flex-1 rounded-lg border border-[#E5E7EB] bg-[#F8FAFC] px-3.5 font-mono text-sm text-[#111827] transition-colors focus:border-[#3B82F6] focus:outline-none"
           />
-          <Button onClick={handleCopyLink}>
+          <Button variant="dark" onClick={handleCopyLink}>
             <Copy className="h-4 w-4" aria-hidden="true" />
             Copy Link
           </Button>
@@ -144,8 +144,8 @@ export function AdminSettingsPage() {
       <div className="grid gap-6 md:grid-cols-2">
         {/* Profile Form */}
         <Card className="p-6">
-          <div className="flex items-center gap-2 text-[#101828]">
-            <User className="h-4 w-4 text-[#2563EB]" aria-hidden="true" />
+          <div className="flex items-center gap-2 text-[#111827]">
+            <User className="h-4 w-4 text-[#3B82F6]" aria-hidden="true" />
             <h2 className="text-base font-semibold">Administrator Profile</h2>
           </div>
 
@@ -166,7 +166,7 @@ export function AdminSettingsPage() {
               error={profileForm.formState.errors.full_name?.message}
               {...profileForm.register('full_name')}
             />
-            <Button type="submit" isLoading={savingProfile}>
+            <Button type="submit" variant="dark" isLoading={savingProfile}>
               Save Profile
             </Button>
           </form>
@@ -174,8 +174,8 @@ export function AdminSettingsPage() {
 
         {/* Password Update */}
         <Card className="p-6">
-          <div className="flex items-center gap-2 text-[#101828]">
-            <KeyRound className="h-4 w-4 text-[#2563EB]" aria-hidden="true" />
+          <div className="flex items-center gap-2 text-[#111827]">
+            <KeyRound className="h-4 w-4 text-[#3B82F6]" aria-hidden="true" />
             <h2 className="text-base font-semibold">Change Password</h2>
           </div>
 
@@ -211,8 +211,8 @@ export function AdminSettingsPage() {
       <Card className="overflow-hidden">
         <div className="flex items-center justify-between border-b border-[#E5EAF2] p-5">
           <div className="flex items-center gap-2">
-            <Shield className="h-4 w-4 text-[#2563EB]" aria-hidden="true" />
-            <h2 className="text-base font-semibold text-[#101828]">
+            <Shield className="h-4 w-4 text-[#3B82F6]" aria-hidden="true" />
+            <h2 className="text-base font-semibold text-[#111827]">
               Recent Audit Log
             </h2>
           </div>
